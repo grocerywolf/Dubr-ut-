@@ -10,6 +10,11 @@ Everything is saved in your browser (IndexedDB), including loaded samples. Use *
 
 ## What's in it
 
+- **Performance:** tap tempo, Rec button for finger drumming (hits snap to the nearest step), metronome click, on-screen keyboards for acid, poly and FM.
+- **Arpeggiators** on poly and FM (up, down, up/down, random, as played; 1-3 octaves; 1/8 to 1/32), for sequenced chords and held keys.
+- **Sample and hold** as a poly mod-matrix source.
+- **Flam** per step (with a per-track flam time) and **reverse** per sample track.
+- **8-operator FM** with 8 algorithms, two LFOs and sample and hold feeding the mod matrix.
 - **12 drum tracks:** 8 sample tracks (load your own audio, edit start, length and pitch) and 4 synthesized drums (sub kick, snare, hat, zap).
 - **Acid synth:** 303-style monophonic line with accent, slide, per-step note length and velocity, and its own delay.
 - **Poly synth:** 4 voices, 2 tunable oscillators plus noise, 4-pole low-pass filter, filter envelope, 2 LFOs, 4-slot modulation matrix, delay and reverb.
