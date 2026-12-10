@@ -295,6 +295,102 @@ section.folded>:not(.fold){display:none!important}
 }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* phone-first: transport, 8 track pads, 16 big steps (4x4), sound controls, full pattern map */
+:root{--bg:#1d2126;--panel:#2a3038;--line:#454e59;--fg:#eef0ea;--dim:#a3adb8;--hot:#ffcf33;--play:#4fd6c2;--font:'Chakra Petch',system-ui,sans-serif;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--font)}
+main{max-width:460px;margin:0 auto;padding-block:14px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+h1{font-size:18px;margin:0;letter-spacing:.08em;text-transform:uppercase}
+button{font:600 14px var(--font);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:44px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--play);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--hot);border-color:var(--hot);color:#1d2126}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#tracks button{min-height:52px;font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 4px}
+#tracks button.muted{opacity:.45}
+#tracks button.hit{box-shadow:0 0 0 3px var(--play)}
+#steps button{aspect-ratio:1/.82;font-size:12px;color:var(--dim)}
+#steps button:nth-child(4n+1){border-color:var(--dim)}
+#steps button[aria-pressed="true"]{color:#1d2126}
+#steps button.now{box-shadow:0 0 0 3px var(--play)}
+input[type=range]{accent-color:var(--hot);margin:0}
+section{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+#name{font-size:14px;overflow-wrap:anywhere}
+#map{display:grid;gap:3px}
+#map div{display:grid;grid-template-columns:repeat(16,1fr);gap:2px}
+#map i{height:9px;background:var(--panel)}#map i.on{background:var(--hot)}#map i.now{outline:1px solid var(--play)}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.view{display:flex;flex-direction:column;gap:14px}
+#asteps button,#psteps button,#fsteps button{min-height:54px;font-size:13px;line-height:1.25;color:var(--dim);white-space:pre-line;padding:2px}
+#asteps button.on,#psteps button.on,#fsteps button.on{color:var(--fg);border-color:var(--hot);background:#4a4222}
+#asteps button[aria-pressed="true"],#psteps button[aria-pressed="true"],#fsteps button[aria-pressed="true"]{background:var(--hot);color:#1d2126}
+#asteps button.now,#psteps button.now,#fsteps button.now{box-shadow:0 0 0 3px var(--play)}
+#keys,#pkeys,#fkeys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+#keys button.sharp,#pkeys button.sharp,#fkeys button.sharp{background:#14171b}
+#keys button[aria-pressed="true"],#pkeys button[aria-pressed="true"],#fkeys button[aria-pressed="true"]{background:var(--hot);color:#1d2126}
+.knobs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 4px}
+.knobs.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kn{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--dim)}
+.kn output{color:var(--fg);text-align:center}
+.dial{width:62px;height:62px;border-radius:50%;position:relative;touch-action:none;cursor:ns-resize;background:conic-gradient(from 225deg,var(--hot) var(--a),var(--line) 0 270deg,transparent 0)}
+.dial::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--panel);border:1px solid var(--line)}
+.dial::after{content:"";position:absolute;left:calc(50% - 2px);top:9px;width:4px;height:18px;border-radius:2px;background:var(--fg);transform-origin:2px 22px;transform:rotate(calc(var(--a) - 135deg))}
+.dial:focus-visible{outline:2px solid var(--play);outline-offset:2px}
+#adsr,#padsr,#fadsr,#pfadsr,#ffadsr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#adsr input,#padsr input,#fadsr input,#pfadsr input,#ffadsr input{writing-mode:vertical-lr;direction:rtl;width:44px;height:110px;min-height:0;touch-action:none}
+.grid button.out{opacity:.3}#map i.out{opacity:.2}
+.knobs.one{grid-template-columns:minmax(0,1fr)}
+.knobs.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+#slist{display:flex;flex-direction:column;gap:8px}
+.sec{display:grid;grid-template-columns:52px 44px minmax(0,1fr) 44px 48px;gap:6px;align-items:center;text-align:center;font-size:13px;font-variant-numeric:tabular-nums}
+.sec.now{outline:3px solid var(--play);outline-offset:2px;border-radius:6px}
+button:disabled{opacity:.4;cursor:default}
+.strip{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,3fr);gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
+.who{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px}.who span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.who .row{gap:6px}
+.strip .dial{width:56px;height:56px}.strip .dial::after{height:15px;transform-origin:2px 19px}
+#wave{width:100%;height:80px;display:block;background:#14171b;border-radius:6px}#span{font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+.octs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+#steps button{white-space:pre-line;line-height:1.25}#steps button.pick{outline:3px solid var(--fg);outline-offset:-6px}
+.knobs.five{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+.strip{display:flex;flex-direction:column;align-items:stretch}.who{flex-direction:row;align-items:center;justify-content:space-between}.who .row button{min-width:52px}
+.six{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+select{font:600 14px var(--font);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:44px;width:100%;min-width:0;padding:0 6px}
+.slot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 76px;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:8px}
+.slot .sel{display:contents}
+#msg{font-size:13px;color:var(--dim);min-height:18px;margin:0}
+.foldbar{display:flex;gap:8px}.foldbar button{flex:1;min-height:34px;font-size:12px}
+.fold{display:flex;justify-content:space-between;align-items:center;min-height:34px;padding:0 6px;background:none;border:0;border-radius:4px;color:var(--dim);font:600 12px var(--font);letter-spacing:.08em;text-transform:uppercase;text-align:left}
+.fold span{transition:transform .15s;display:inline-block}
+.folded>.fold span{transform:rotate(-90deg)}
+section.folded>:not(.fold){display:none!important}
+.sfold{display:flex;align-items:center;gap:6px;min-width:0;min-height:40px;padding:0 4px;background:none;border:0;color:var(--fg);font:600 13px var(--font);text-align:left}
+.sfold span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.sfold i{font-style:normal;color:var(--dim);transition:transform .15s}
+.strip.folded .sfold i{transform:rotate(-90deg)}.strip.folded>.knobs{display:none}
+.pages button{min-height:36px;font-size:12px;padding:0 2px}
+.pages button.now{box-shadow:0 0 0 2px var(--play)}
+.xport{display:flex;gap:8px}.xport button{flex:1;min-height:40px}
+#rec[aria-pressed=true]{background:#e5484d;border-color:#e5484d;color:#fff}
+.kbd{position:relative;display:flex;height:104px;touch-action:none;user-select:none;-webkit-user-select:none}
+.kbd .wk{flex:1;background:#e8ecef;border:1px solid #1d2126;border-radius:0 0 4px 4px}
+.kbd .bk{position:absolute;top:0;width:4.2%;height:62%;background:#14171a;border:1px solid #000;border-radius:0 0 3px 3px;z-index:1}
+.kbd .on{background:var(--hot)}.kbd .dim{opacity:.3}
+.koct{flex:1;text-align:center;font-size:13px;color:var(--dim)}
+.side,.seq{display:contents}#keyhint{display:none}
+@media (min-width:900px){
+ main{max-width:1280px;display:grid;grid-template-columns:auto minmax(0,1fr) 220px;column-gap:24px;align-items:center}
+ main>h1{grid-column:1;grid-row:1}main>.row{grid-column:2;grid-row:1}main>.knobs.two{grid-column:3;grid-row:1}main>.xport{grid-column:2;grid-row:2}
+ main>.tabs{grid-column:1/-1;grid-template-columns:repeat(6,minmax(0,1fr))}
+ main>#keyhint,main>#msg,main>.foldbar,main>.view{grid-column:1/-1;align-self:start;min-width:0}
+ #keyhint{display:block;margin:0;font-size:13px;color:var(--dim)}
+ #drums:not([hidden]),#acid:not([hidden]),#poly:not([hidden]),#fm:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:28px;align-items:start}
+ .side{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px 24px;align-content:start;align-items:start;min-width:0}
+ .seq{display:flex;flex-direction:column;gap:14px;position:sticky;top:14px;max-height:calc(100vh - 28px);overflow-y:auto;padding:4px;min-width:0}
+ #strips:not([hidden]){display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px 24px}
+ #song{max-width:640px;width:100%;justify-self:center}
+}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap">
 </head>
 <body>
 <main>
@@ -302,7 +398,7 @@ section.folded>:not(.fold){display:none!important}
 <div class="row"><button id="play" aria-pressed="false">Play</button><div class="row" id="pats"></div></div>
 <div class="knobs two"><label>Tempo<input type="range" id="bpm" min="60" max="200"><output id="bpmO"></output></label><label>Swing<input type="range" id="swing" min="0" max="50"><output id="swingO"></output></label></div>
 <div class="xport"><button id="tap">Tap tempo</button><button id="rec" aria-pressed="false">Rec</button><button id="click" aria-pressed="false">Click</button></div>
-<div class="tabs"><button id="tabD">Drums</button><button id="tabA">Acid</button><button id="tabP">Poly</button><button id="tabF">FM</button><button id="tabM">Mix</button><button id="tabS">Song</button></div>
+<div class="tabs"><button id="tabD">Drums</button><button id="tabA">Acid</button><button id="tabP">Poly</button><button id="tabF">Mono</button><button id="tabM">Mix</button><button id="tabS">Song</button></div>
 <p id="keyhint">Keyboard: Space play or stop · 1 to 4 patterns · Drums tab: Q W E R, A S D F, Z X C V hit the 12 tracks · Synth tabs: A to ; play notes, Z and X change octave, Shift accents the acid synth</p>
 <p id="msg" role="status">Tap a track pad to hear it, then tap steps below.</p>
 <div class="foldbar"><button id="foldall">Collapse all</button><button id="openall">Expand all</button></div>
@@ -361,22 +457,17 @@ section.folded>:not(.fold){display:none!important}
 </section>
 </div>
 <div class="view" id="fm" hidden>
-<section><div>Algorithm: <span id="algotext"></span></div><div class="six"><button id="al1">1</button><button id="al2">2</button><button id="al3">3</button><button id="al4">4</button><button id="al5">5</button><button id="al6">6</button><button id="al7">7</button><button id="al8">8</button></div><div class="row"><button id="fmute">Mute synth</button><button id="finit">Reset sound</button></div><div class="knobs one"><label>Volume<input type="range" id="f_vol" min="0" max="100"><output id="f_volO"></output></label></div></section>
-<section><div class="six"><button id="opb1">Op 1</button><button id="opb2">Op 2</button><button id="opb3">Op 3</button><button id="opb4">Op 4</button><button id="opb5">Op 5</button><button id="opb6">Op 6</button><button id="opb7">Op 7</button><button id="opb8">Op 8</button></div>
-<div class="view" id="opsec1"><div id="opname1">Operator 1</div><div class="row"><button id="fw1sine">Sine</button><button id="fw1square">Square</button><button id="fw1sawtooth">Saw</button><button id="fw1triangle">Triangle</button></div><div class="knobs three"><label>Ratio<input type="range" id="f_r1" min="0" max="16"><output id="f_r1O"></output></label><label>Level<input type="range" id="f_l1" min="0" max="100"><output id="f_l1O"></output></label><label>Decay<input type="range" id="f_d1" min="0" max="100"><output id="f_d1O"></output></label></div></div>
-<div class="view" id="opsec2"><div id="opname2">Operator 2</div><div class="row"><button id="fw2sine">Sine</button><button id="fw2square">Square</button><button id="fw2sawtooth">Saw</button><button id="fw2triangle">Triangle</button></div><div class="knobs three"><label>Ratio<input type="range" id="f_r2" min="0" max="16"><output id="f_r2O"></output></label><label>Level<input type="range" id="f_l2" min="0" max="100"><output id="f_l2O"></output></label><label>Decay<input type="range" id="f_d2" min="0" max="100"><output id="f_d2O"></output></label></div></div>
-<div class="view" id="opsec3"><div id="opname3">Operator 3</div><div class="row"><button id="fw3sine">Sine</button><button id="fw3square">Square</button><button id="fw3sawtooth">Saw</button><button id="fw3triangle">Triangle</button></div><div class="knobs three"><label>Ratio<input type="range" id="f_r3" min="0" max="16"><output id="f_r3O"></output></label><label>Level<input type="range" id="f_l3" min="0" max="100"><output id="f_l3O"></output></label><label>Decay<input type="range" id="f_d3" min="0" max="100"><output id="f_d3O"></output></label></div></div>
-<div class="view" id="opsec4"><div id="opname4">Operator 4</div><div class="row"><button id="fw4sine">Sine</button><button id="fw4square">Square</button><button id="fw4sawtooth">Saw</button><button id="fw4triangle">Triangle</button></div><div class="knobs three"><label>Ratio<input type="range" id="f_r4" min="0" max="16"><output id="f_r4O"></output></label><label>Level<input type="range" id="f_l4" min="0" max="100"><output id="f_l4O"></output></label><label>Decay<input type="range" id="f_d4" min="0" max="100"><output id="f_d4O"></output></label></div></div>
-<div class="view" id="opsec5"><div id="opname5">Operator 5</div><div class="row"><button id="fw5sine">Sine</button><button id="fw5square">Square</button><button id="fw5sawtooth">Saw</button><button id="fw5triangle">Triangle</button></div><div class="knobs three"><label>Ratio<input type="range" id="f_r5" min="0" max="16"><output id="f_r5O"></output></label><label>Level<input type="range" id="f_l5" min="0" max="100"><output id="f_l5O"></output></label><label>Decay<input type="range" id="f_d5" min="0" max="100"><output id="f_d5O"></output></label></div></div>
-<div class="view" id="opsec6"><div id="opname6">Operator 6</div><div class="row"><button id="fw6sine">Sine</button><button id="fw6square">Square</button><button id="fw6sawtooth">Saw</button><button id="fw6triangle">Triangle</button></div><div class="knobs three"><label>Ratio<input type="range" id="f_r6" min="0" max="16"><output id="f_r6O"></output></label><label>Level<input type="range" id="f_l6" min="0" max="100"><output id="f_l6O"></output></label><label>Decay<input type="range" id="f_d6" min="0" max="100"><output id="f_d6O"></output></label></div></div>
-<div class="view" id="opsec7"><div id="opname7">Operator 7</div><div class="row"><button id="fw7sine">Sine</button><button id="fw7square">Square</button><button id="fw7sawtooth">Saw</button><button id="fw7triangle">Triangle</button></div><div class="knobs three"><label>Ratio<input type="range" id="f_r7" min="0" max="16"><output id="f_r7O"></output></label><label>Level<input type="range" id="f_l7" min="0" max="100"><output id="f_l7O"></output></label><label>Decay<input type="range" id="f_d7" min="0" max="100"><output id="f_d7O"></output></label></div></div>
-<div class="view" id="opsec8"><div id="opname8">Operator 8</div><div class="row"><button id="fw8sine">Sine</button><button id="fw8square">Square</button><button id="fw8sawtooth">Saw</button><button id="fw8triangle">Triangle</button></div><div class="knobs three"><label>Ratio<input type="range" id="f_r8" min="0" max="16"><output id="f_r8O"></output></label><label>Level<input type="range" id="f_l8" min="0" max="100"><output id="f_l8O"></output></label><label>Decay<input type="range" id="f_d8" min="0" max="100"><output id="f_d8O"></output></label></div></div>
-</section>
+<section><div>Mono synth</div><div class="row"><button id="fmute">Mute synth</button><button id="finit">Reset sound</button></div><div class="knobs two"><label>Volume<input type="range" id="f_vol" min="0" max="100"><output id="f_volO"></output></label><label>Glide<input type="range" id="f_gl" min="0" max="100"><output id="f_glO"></output></label></div></section>
+<section><div>Oscillator 1</div><div class="row"><button id="fw1triangle">Tri</button><button id="fw1sawtooth">Saw</button><button id="fw1square">Square</button><button id="fw1pulse">Pulse</button><button id="fw1narrow">Narrow</button></div><div class="knobs two"><label>Octave<input type="range" id="f_o1" min="-2" max="2"><output id="f_o1O"></output></label><label>Level<input type="range" id="f_l1" min="0" max="100"><output id="f_l1O"></output></label></div></section>
+<section><div>Oscillator 2</div><div class="row"><button id="fw2triangle">Tri</button><button id="fw2sawtooth">Saw</button><button id="fw2square">Square</button><button id="fw2pulse">Pulse</button><button id="fw2narrow">Narrow</button></div><div class="knobs two"><label>Octave<input type="range" id="f_o2" min="-2" max="2"><output id="f_o2O"></output></label><label>Level<input type="range" id="f_l2" min="0" max="100"><output id="f_l2O"></output></label><label>Semitones<input type="range" id="f_s2" min="-12" max="12"><output id="f_s2O"></output></label><label>Fine (cents)<input type="range" id="f_fi2" min="-50" max="50"><output id="f_fi2O"></output></label></div></section>
+<section><div>Sub oscillator</div><div class="row"><button id="fw3square">Square</button><button id="fw3triangle">Triangle</button><button id="fw3sine">Sine</button></div><div class="row"><button id="so1">1 octave down</button><button id="so2">2 octaves down</button></div><div class="knobs one"><label>Level<input type="range" id="f_l3" min="0" max="100"><output id="f_l3O"></output></label></div></section>
+<section><div>Filter</div><div class="row"><button id="fmdlp">Low pass</button><button id="fmdhp">High pass</button><button id="fmdbp">Band pass</button></div><div class="knobs three"><label>Noise<input type="range" id="f_noise" min="0" max="100"><output id="f_noiseO"></output></label><label>Cutoff<input type="range" id="f_cut" min="0" max="100"><output id="f_cutO"></output></label><label>Reso<input type="range" id="f_res" min="0" max="100"><output id="f_resO"></output></label><label>Drive<input type="range" id="f_dr" min="0" max="100"><output id="f_drO"></output></label><label>Key track<input type="range" id="f_kt" min="0" max="100"><output id="f_ktO"></output></label><label>Env amount<input type="range" id="f_fe" min="-100" max="100"><output id="f_feO"></output></label></div></section>
+<section><div>Filter envelope</div><div id="ffadsr"></div></section>
+<section><div>Volume envelope (ADSR)</div><div id="fadsr"></div></section>
 <section><div>LFO 1</div><div class="row"><button id="flwsine">Sine</button><button id="flwtriangle">Triangle</button><button id="flwsquare">Square</button><button id="flwsawtooth">Saw</button></div><div class="knobs one"><label>Rate<input type="range" id="f_flr" min="0" max="100"><output id="f_flrO"></output></label></div></section>
 <section><div>LFO 2</div><div class="row"><button id="flw2sine">Sine</button><button id="flw2triangle">Triangle</button><button id="flw2square">Square</button><button id="flw2sawtooth">Saw</button></div><div class="knobs one"><label>Rate<input type="range" id="f_flr2" min="0" max="100"><output id="f_flr2O"></output></label></div></section>
 <section><div>Sample and hold</div><div class="knobs two"><label>Rate<input type="range" id="f_fshr" min="0" max="100"><output id="f_fshrO"></output></label><label>Slew<input type="range" id="f_fshs" min="0" max="100"><output id="f_fshsO"></output></label></div></section>
 <section><div>Modulation matrix: source, destination, amount</div><div class="slot"><select id="ms1" aria-label="Slot 1 source"></select><select id="md1" aria-label="Slot 1 destination"></select><div class="knobs one"><label>Amount<input type="range" id="f_ma1" min="-100" max="100"><output id="f_ma1O"></output></label></div></div><div class="slot"><select id="ms2" aria-label="Slot 2 source"></select><select id="md2" aria-label="Slot 2 destination"></select><div class="knobs one"><label>Amount<input type="range" id="f_ma2" min="-100" max="100"><output id="f_ma2O"></output></label></div></div><div class="slot"><select id="ms3" aria-label="Slot 3 source"></select><select id="md3" aria-label="Slot 3 destination"></select><div class="knobs one"><label>Amount<input type="range" id="f_ma3" min="-100" max="100"><output id="f_ma3O"></output></label></div></div><div class="slot"><select id="ms4" aria-label="Slot 4 source"></select><select id="md4" aria-label="Slot 4 destination"></select><div class="knobs one"><label>Amount<input type="range" id="f_ma4" min="-100" max="100"><output id="f_ma4O"></output></label></div></div></section>
-<section><div>Volume envelope (ADSR)</div><div id="fadsr"></div></section>
 <section><div>Arpeggiator</div><div class="row"><button id="farp" aria-pressed="false">Arp: off</button><select id="famode" aria-label="Arp order"></select></div><div class="row" id="farate"><button data-v="0.5">1/8</button><button data-v="1">1/16</button><button data-v="1.5">1/16T</button><button data-v="2">1/32</button></div><div class="row" id="faoct"><button data-v="1">1 oct</button><button data-v="2">2 oct</button><button data-v="3">3 oct</button></div><div class="knobs one"><label>Gate<input type="range" id="f_ag" min="5" max="100"><output id="f_agO"></output></label></div></section>
 <section><div>Keyboard</div><div class="row"><button id="kdn_f">Oct −</button><span class="koct" id="koct_f"></span><button id="kup_f">Oct +</button></div><div class="kbd" id="kb_f"></div></section>
 <section><div class="knobs one"><label>Steps<input type="range" id="len_f" min="1" max="64"><output id="len_fO"></output></label></div><div class="grid" id="fsteps"></div></section>
@@ -465,25 +556,18 @@ function polyDefault(){
 S.poly=polyDefault();S.vel=velDefault();
 // pattern length per pattern, per instrument: drum tracks 0-7, acid 8, poly 9
 S.lens=Array.from({length:4},()=>Array(15).fill(16));
-// 8-operator FM synth. Default: operator 1 alone, all operators on sine waves
-const OPN=[1,2,3,4,5,6,7,8];
+// mono synth (Minimoog style): two oscillators, a sub oscillator, noise, a multimode filter with its own envelope
 function fmDefault(){
- const f={sines:true,algo:1,mute:false,vol:55,a:2,d:40,s:80,r:15,pats:[rests(),rests(),rests(),rests()]};
- Object.assign(f,{flw:'sine',flr:65,flw2:'sine',flr2:40,fshr:40,fshs:0,ao:0,am:'up',ar:1,ac:1,ag:60});
- for(const [n,src,dst] of [[1,'lfo','pitch'],[2,'lfo','fm'],[3,'env','fm'],[4,'vel','fm']])Object.assign(f,{['ms'+n]:src,['md'+n]:dst,['ma'+n]:0});
- for(const n of OPN)Object.assign(f,{['w'+n]:'sine',['r'+n]:1,['l'+n]:n==1?100:0,['d'+n]:100});
+ const f={mono:true,mute:false,vol:60,gl:0,w1:'sawtooth',o1:0,l1:100,w2:'sawtooth',o2:0,s2:0,fi2:7,l2:70,w3:'square',so:1,l3:60,noise:0,
+  fmode:'lp',cut:45,res:25,dr:0,kt:40,fe:55,fa:1,fd:35,fs:15,fr:20,a:2,d:40,s:75,r:15,
+  flw:'sine',flr:65,flw2:'sine',flr2:40,fshr:40,fshs:0,ao:0,am:'up',ar:1,ac:1,ag:60,pats:[rests(),rests(),rests(),rests()]};
+ for(const [n,src,dst] of [[1,'lfo','pitch'],[2,'lfo','cut'],[3,'env','cut'],[4,'vel','vol']])Object.assign(f,{['ms'+n]:src,['md'+n]:dst,['ma'+n]:0});
  return f;
 }
 S.fm=fmDefault();
-// carriers are heard; each pair [from,to] means one operator modulates another (0 is operator 1)
-const ALGOS=[{car:[0],mods:[[3,2],[2,1],[1,0]],text:'4 → 3 → 2 → 1'},{car:[0,2],mods:[[1,0],[3,2]],text:'2 → 1 and 4 → 3'},{car:[0],mods:[[1,0],[2,0],[3,0]],text:'2, 3 and 4 → 1'},{car:[0,1,2,3],mods:[],text:'all four side by side'},
-{car:[0],mods:[[7,6],[6,5],[5,4],[4,3],[3,2],[2,1],[1,0]],text:'8 → 7 → 6 → 5 → 4 → 3 → 2 → 1'},
-{car:[0,4],mods:[[1,0],[2,0],[3,0],[5,4],[6,4],[7,4]],text:'2, 3, 4 → 1 and 6, 7, 8 → 5'},
-{car:[0,2,4,6],mods:[[1,0],[3,2],[5,4],[7,6]],text:'four pairs: 2 → 1, 4 → 3, 6 → 5, 8 → 7'},
-{car:[0,1,2,3,4,5,6,7],mods:[],text:'all eight side by side'}];
-const USED=new Set(ALGOS.flatMap(a=>a.mods.map(([x,y])=>x+','+y)));
-const MSRC=[['lfo','LFO 1'],['lfo2','LFO 2'],['env','Envelope'],['vel','Velocity'],['key','Key'],['rnd','Random'],['sh','S&H']];
-const MDST=[['pitch','Pitch'],['fm','FM amount'],['vol','Volume'],...OPN.map(n=>['l'+n,'Op '+n+' level']),...OPN.map(n=>['p'+n,'Op '+n+' pitch'])];
+const MWAVES=['triangle','sawtooth','square','pulse','narrow'],SWAVES=['square','triangle','sine'];
+const MSRC=[['lfo','LFO 1'],['lfo2','LFO 2'],['env','Amp envelope'],['fenv','Filter envelope'],['vel','Velocity'],['key','Key'],['rnd','Random'],['sh','S&H']];
+const MDST=[['cut','Cutoff'],['pitch','Pitch'],['p2','Osc 2 pitch'],['l1','Osc 1 level'],['l2','Osc 2 level'],['l3','Sub level'],['noise','Noise'],['vol','Volume']];
 const PSRC=[['lfo1','LFO 1'],['lfo2','LFO 2'],['env','Amp envelope'],['fenv','Filter env'],['vel','Velocity'],['key','Key'],['rnd','Random'],['sh','S&H']];
 const PDST=[['cut','Cutoff'],['pitch','Pitch'],['p2','Osc 2 pitch'],['l1','Osc 1 level'],['l2','Osc 2 level'],['noise','Noise'],['vol','Volume']];
 // arpeggiator: order, rate in notes per 16th step, and a helper that lines the notes up
@@ -498,7 +582,6 @@ function arpList(notes,mode,oct){
  return all;
 }
 const arpPick=(list,mode,j)=>mode=='rnd'?list[Math.floor(Math.random()*list.length)]:list[j%list.length];
-const ratio=n=>n||.5;
 const len=i=>S.lens[S.pat][i];
 S.song=[{p:0,bars:4}];S.songMode=false;
 // mixer channels: drum tracks 0-7, acid 8, poly 9
@@ -697,7 +780,7 @@ function play(pp,pos,when,d,step){
   const line=S.acid.pats[pp],dur=d+((step%2?-1:1)*d*S.swing/100),n=L[8],at=pos%n;
   note(line[at],when,dur,line[(at+1)%n].on);
   const c=S.poly.pats[pp][pos%L[9]];if(S.poly.ao&&c.notes.length)arp('p',c,when,d);else chord(c,when,d*(c.len-.1));
-  const q=S.fm.pats[pp][pos%L[10]];if(S.fm.ao&&q.notes.length)arp('f',q,when,d);else q.notes.forEach(n=>fmVoice(n,when,d*(q.len-.1),q.vel));
+  const q=S.fm.pats[pp][pos%L[10]];if(S.fm.ao&&q.notes.length)arp('f',q,when,d);else if(q.notes.length)fmVoice(Math.min(...q.notes),when,d*(q.len-.1),q.vel);
 }
 const fbus=gn(0);fbus.connect(master);
 const flfo=AC.createOscillator();flfo.start();
@@ -705,55 +788,72 @@ const flfo2=AC.createOscillator();flfo2.start();
 const fshb=AC.createBuffer(1,1024*128,AC.sampleRate),fshsrc=AC.createBufferSource(),fshlp=AC.createBiquadFilter();
 {const d=fshb.getChannelData(0);for(let k=0;k<128;k++)d.fill(Math.random()*2-1,k*1024,(k+1)*1024)}
 fshsrc.buffer=fshb;fshsrc.loop=true;fshlp.type='lowpass';fshlp.Q.value=-3;fshlp.frequency.value=8000;fshsrc.connect(fshlp);fshsrc.start();
-const ops=Array.from({length:8},()=>{
- const sum=gn(1),amp=gn(0),vm=gn(1);sum.connect(amp).connect(vm);
- const op=OPN.map(()=>{const o=AC.createOscillator(),env=gn(0),lg=gn(1),car=gn(0),hz=gn(0);o.connect(env).connect(lg);lg.connect(car).connect(sum);lg.connect(hz);o.start();return {o,env,lg,car,hz,to:[]}});
- op.forEach((x,i)=>{for(let j=0;j<i;j++)if(USED.has(i+','+j)){const g=gn(0);x.hz.connect(g).connect(op[j].o.frequency);x.to[j]=g}});
- // modulation sources for this voice, and four matrix slots that pick one each
- const src={lfo:flfo,lfo2:flfo2,env:cs(),vel:cs(),key:cs(),rnd:cs(),sh:fshlp};
+// pulse waves of two widths
+const pulse=d=>{const N=256,re=new Float32Array(N),im=new Float32Array(N);for(let n=1;n<N;n++)re[n]=2/(n*Math.PI)*Math.sin(n*Math.PI*d);return AC.createPeriodicWave(re,im)};
+const pw={pulse:pulse(.33),narrow:pulse(.12)};
+const setWave=(o,w)=>{if(o.w===w)return;o.w=w;if(pw[w])o.setPeriodicWave(pw[w]);else o.type=w};
+// one voice: three oscillators and noise > drive > two filter stages > amp
+const mv=(()=>{
+ const o=[0,1,2].map(()=>{const x=AC.createOscillator();x.start();return x}),lv=[gn(0),gn(0),gn(0)],ng=gn(0),ns=AC.createBufferSource();
+ const sum=gn(1),dg=gn(1),shp=AC.createWaveShaper(),dc=gn(1),f1=AC.createBiquadFilter(),f2=AC.createBiquadFilter(),amp=gn(0),vm=gn(1),famt=gn(0),fenv=cs(),aenv=cs();
+ o.forEach((x,i)=>x.connect(lv[i]).connect(sum));ns.buffer=hiss;ns.loop=true;ns.connect(ng).connect(sum);ns.start();
+ shp.curve=Float32Array.from({length:1024},(_,i)=>Math.tanh(2*(i/511.5-1))/2);shp.oversample='2x';
+ sum.connect(dg).connect(shp).connect(dc).connect(f1).connect(f2).connect(amp).connect(vm);
+ fenv.connect(famt);famt.connect(f1.detune);famt.connect(f2.detune);
+ const src={lfo:flfo,lfo2:flfo2,env:aenv,fenv,vel:cs(),key:cs(),rnd:cs(),sh:fshlp};
  const slots=[1,2,3,4].map(()=>{const amt=gn(0),pick={};for(const [k] of MSRC){pick[k]=gn(0);src[k].connect(pick[k]).connect(amt)}return {amt,pick}});
- return {op,amp,vm,src,slots,free:0,start:0,on:false};
-});
+ return {o,lv,ng,dg,dc,f1,f2,amp,vm,famt,fenv,aenv,src,slots,free:0,start:0,on:false,lastF:0};
+})();
 function fmVoice(midi,when,dur,vel){
- const p=S.fm,v=ops.reduce((m,x)=>{const k=y=>Math.max(y.free,when);return k(x)<k(m)||(k(x)==k(m)&&x.start<m.start)?x:m});
- const f=440*2**((midi-69)/12),att=secs(p.a,1.5),off=when+dur,rel=secs(p.r,3),level=.16*gainFor(vel);
- v.op.forEach((x,i)=>{
-  for(const a of [x.o.frequency,x.hz.gain]){a.cancelScheduledValues(when);a.setValueAtTime(f,when)}
-  const d=p['d'+(i+1)];x.env.gain.cancelScheduledValues(when);x.env.gain.setTargetAtTime(1,when,.001);
-  if(d<100)x.env.gain.setTargetAtTime(0,when+.006,(.02+(d/100)**2*2)/3);
+ const p=S.fm,v=mv,f=440*2**((midi-69)/12),att=secs(p.a,1.5),off=when+dur,rel=secs(p.r,3),level=.42*gainFor(vel),mult=[2**p.o1,2**p.o2,2**-p.so],tc=secs(p.gl,1)/3;
+ v.o.forEach((x,i)=>{
+  x.frequency.cancelScheduledValues(when);
+  if(p.gl&&v.lastF){x.frequency.setValueAtTime(v.lastF*mult[i],when);x.frequency.setTargetAtTime(f*mult[i],when,tc)}else x.frequency.setValueAtTime(f*mult[i],when);
  });
- v.amp.gain.cancelScheduledValues(when);v.amp.gain.setTargetAtTime(level,when,att/3);
- if(when+att<off)v.amp.gain.setTargetAtTime(level*p.s/100,when+att,secs(p.d,2)/3);
- v.amp.gain.setTargetAtTime(0,off,rel/3);v.start=when;v.free=off+rel;gate(v,v.vm,fbus,off+rel*3.5+.05);
- const e=v.src.env.offset;e.cancelScheduledValues(when);e.setTargetAtTime(1,when,att/3);if(when+att<off)e.setTargetAtTime(p.s/100,when+att,secs(p.d,2)/3);e.setTargetAtTime(0,off,rel/3);
+ v.lastF=f;
+ for(const x of [v.f1,v.f2]){x.detune.cancelScheduledValues(when);x.detune.setValueAtTime(p.kt*(midi-60),when)}
+ const env=(par,a,d,s,r,peak)=>{par.cancelScheduledValues(when);par.setTargetAtTime(peak,when,a/3);if(when+a<off)par.setTargetAtTime(peak*s,when+a,d/3);par.setTargetAtTime(0,off,r/3)};
+ env(v.amp.gain,att,secs(p.d,2),p.s/100,rel,level);
+ env(v.fenv.offset,secs(p.fa,1.5),secs(p.fd,2),p.fs/100,secs(p.fr,3),1);
+ env(v.aenv.offset,att,secs(p.d,2),p.s/100,rel,1);
  for(const [k,x] of [['vel',(vel??100)/127],['key',(midi-60)/36],['rnd',Math.random()*2-1]]){v.src[k].offset.cancelScheduledValues(when);v.src[k].offset.setValueAtTime(x,when)}
+ v.start=when;v.free=off+rel;gate(v,v.vm,fbus,off+rel*3.5+.05);
  return v;
 }
-function hushFM(){const t=AC.currentTime;ops.forEach(v=>{v.amp.gain.cancelScheduledValues(0);v.op.forEach(x=>{x.o.frequency.cancelScheduledValues(0);x.hz.gain.cancelScheduledValues(0);x.env.gain.cancelScheduledValues(0)});for(const k of ['env','vel','key','rnd'])v.src[k].offset.cancelScheduledValues(0);v.src.env.offset.setTargetAtTime(0,t,.01);v.amp.gain.setTargetAtTime(0,t,.01);v.free=v.start=0})}
+function hushFM(){
+ const t=AC.currentTime,v=mv;
+ for(const a of [v.amp.gain,v.fenv.offset,v.aenv.offset]){a.cancelScheduledValues(0);a.setTargetAtTime(0,t,.01)}
+ v.o.forEach(x=>x.frequency.cancelScheduledValues(0));for(const x of [v.f1,v.f2])x.detune.cancelScheduledValues(0);
+ for(const k of ['vel','key','rnd'])v.src[k].offset.cancelScheduledValues(0);
+ v.free=v.start=0;v.lastF=0;
+}
 function fmTone(now){
- const p=S.fm,al=ALGOS[p.algo-1],set=(a,v)=>{if(now)a.value=v;else a.setTargetAtTime(v,AC.currentTime,.02)};
- ops.forEach(v=>v.op.forEach((x,i)=>{
-  const n=i+1,r=ratio(p['r'+n]),l=(p['l'+n]/100)**2;
-  x.o.type=p['w'+n];set(x.o.detune,1200*Math.log2(r));set(x.car.gain,al.car.includes(i)?l*(al.car.length>4?.5:1):0);
-  // modulation depth follows pitch; divide by the target ratio because detune scales it again
-  x.to.forEach((g,j)=>set(g.gain,al.mods.some(([a,b])=>a==i&&b==j)?l*8*r/ratio(p['r'+(j+1)]):0));
- }));
+ const p=S.fm,v=mv,set=(a,x)=>{if(now)a.value=x;else a.setTargetAtTime(x,AC.currentTime,.02)};
+ v.o.forEach((x,i)=>{setWave(x,p['w'+(i+1)]);set(v.lv[i].gain,(p['l'+(i+1)]/100)**2*.5)});
+ set(v.o[1].detune,p.s2*100+p.fi2);set(v.ng.gain,(p.noise/100)**2*.5);
+ // low, high or band pass; two stages in series for a steep 24 dB slope
+ const bp=p.fmode=='bp',ty=p.fmode=='hp'?'highpass':bp?'bandpass':'lowpass';
+ if(v.f1.type!=ty)v.f1.type=v.f2.type=ty;
+ for(const x of [v.f1,v.f2])set(x.frequency,80*2**(p.cut/100*7.5));
+ if(bp){set(v.f1.Q,.7+p.res*.12);set(v.f2.Q,.7+p.res*.12)}else{set(v.f1.Q,-5.3+p.res*.053);set(v.f2.Q,2.3+p.res*.2)}
+ set(v.dg.gain,1+p.dr/100*5);set(v.dc.gain,1+p.dr/100*1.2);
+ const fe=p.fe/100;set(v.famt.gain,fe*Math.abs(fe)*7200);
  set(fbus.gain,!audible(10)?0:(p.vol/100)**2*1.4);
  flfo.type=p.flw;set(flfo.frequency,lfoHz(p.flr));flfo2.type=p.flw2;set(flfo2.frequency,lfoHz(p.flr2));
  set(fshsrc.playbackRate,.1*2**(p.fshr/100*8.2)*1024/AC.sampleRate);set(fshlp.frequency,.5*2**((100-p.fshs)/100*14));route(set);
 }
 let routed='';
 function route(set){
- const p=S.fm,al=ALGOS[p.algo-1],key=[1,2,3,4].map(n=>p['md'+n]).join()+p.algo;
- ops.forEach(v=>v.slots.forEach((sl,i)=>{
-  const n=i+1,d=p['md'+n],a=p['ma'+n]/100;
-  for(const [k] of MSRC)set(sl.pick[k].gain,p['ms'+n]==k?1:0);
-  set(sl.amt.gain,d=='pitch'||d[0]=='p'?Math.sign(a)*a*a*2400:a);
+ const p=S.fm,v=mv,key=[1,2,3,4].map(n=>p['md'+n]).join();
+ v.slots.forEach((sl,i)=>{
+  const n=i+1,d=p['md'+n],a=p['ma'+n]/100,k=a*Math.abs(a);
+  for(const [s] of MSRC)set(sl.pick[s].gain,p['ms'+n]==s?1:0);
+  set(sl.amt.gain,d=='cut'?k*4800:d=='pitch'||d=='p2'?k*2400:d=='noise'?a*.5:a);
   if(key==routed)return;
   sl.amt.disconnect();
-  const to=d=='pitch'?v.op.map(x=>x.o.detune):d=='vol'?[v.vm.gain]:d=='fm'?v.op.filter((x,j)=>!al.car.includes(j)).map(x=>x.lg.gain):d[0]=='l'?[v.op[d[1]-1].lg.gain]:[v.op[d[1]-1].o.detune];
+  const to=d=='cut'?[v.f1.detune,v.f2.detune]:d=='pitch'?v.o.map(x=>x.detune):d=='p2'?[v.o[1].detune]:d[0]=='l'?[v.lv[d[1]-1].gain]:d=='noise'?[v.ng.gain]:[v.vm.gain];
   to.forEach(t=>sl.amt.connect(t));
- }));
+ });
  routed=key;
 }
 const g0=()=>{const g=AC.createGain();g.gain.value=0;return g};
@@ -788,8 +888,8 @@ function keyDown(kind,midi){
  return ()=>{
   if(v.start!==t)return; // another note has taken this voice
   const now=Math.max(AC.currentTime,t),rel=secs((kind=='p'?S.poly:S.fm).r,3);
-  for(const a of kind=='p'?[v.g.gain,v.aenv.offset]:[v.amp.gain,v.src.env.offset]){a.cancelScheduledValues(now);a.setTargetAtTime(0,now,rel/3)}
-  if(kind=='p'){v.fenv.offset.cancelScheduledValues(now);v.fenv.offset.setTargetAtTime(0,now,secs(S.poly.fr,3)/3)}
+  for(const a of kind=='p'?[v.g.gain,v.aenv.offset]:[v.amp.gain,v.aenv.offset]){a.cancelScheduledValues(now);a.setTargetAtTime(0,now,rel/3)}
+  {const q=kind=='p'?S.poly:S.fm;v.fenv.offset.cancelScheduledValues(now);v.fenv.offset.setTargetAtTime(0,now,secs(q.fr,3)/3)}
   v.free=now+rel;gate(v,v.vm,kind=='p'?pbus:fbus,now+rel*3.5+.05);
  };
 }
@@ -908,7 +1008,7 @@ for(const [k,n,lo=0,hi=100] of KNOBS){
  l.querySelector('input').oninput=e=>{S.acid[k]=+e.target.value;render()};
 }
 $('tabD').onclick=()=>{S.view='d';say('Tap a track pad to hear it, then tap steps below.');render()};$('tabM').onclick=()=>{S.view='m';say('M mutes a channel. S solos it.');render()};
-$('tabF').onclick=()=>{S.view='f';say('Tap a step, then up to four keys. Hear step plays the sound.');render()};
+$('tabF').onclick=()=>{S.view='f';say('Mono synth: with the arp off a step plays its lowest note. Turn the arp on to run through a chord.');render()};
 $('tabS').onclick=()=>{S.view='s';say('Each bar is 16 steps. Tap a section letter to change it.');render()};
 $('tabP').onclick=()=>{S.view='p';say('Tap a step, then up to four keys to build a chord.');render()};
 $('tabA').onclick=()=>{S.view='a';say('Tap a step, then pick its note under the grid.');render()};
@@ -1057,7 +1157,7 @@ for(const [v,id] of [['d','steps'],['a','asteps'],['p','psteps'],['f','fsteps']]
  $(id).before(row);
 }
 // FM synth page
-let fsel=0,foct=4,fop=1;
+let fsel=0,foct=4;
 const fcur=()=>S.fm.pats[S.pat][fsel];
 function fhear(notes){AC.resume().then(()=>{fmTone();notes.forEach(n=>fmVoice(n,AC.currentTime+.03,.5,fcur().vel))})}
 mk('fsteps',16,k=>{fsel=PG.f*16+k;if(!timer)fhear(fcur().notes);render()});
@@ -1072,40 +1172,38 @@ mk('fkeys',12,i=>{
 for(const o of [0,1,2,3,4,5,6])$('fo'+o).onclick=()=>{foct=o;render()};
 $('fhear').onclick=()=>fhear(fcur().notes.length?fcur().notes:[60]);
 $('frest').onclick=()=>{fcur().notes=[];render()};
-$('fclear').onclick=()=>{const p=S.pat,old=S.fm.pats[p];S.fm.pats[p]=rests();render();undoable('FM notes cleared.',()=>S.fm.pats[p]=old)};
-$('finit').onclick=()=>{const old=S.fm;S.fm={...fmDefault(),pats:old.pats};render();undoable('Back to the default sine.',()=>S.fm={...old,pats:S.fm.pats})};
+$('fclear').onclick=()=>{const p=S.pat,old=S.fm.pats[p];S.fm.pats[p]=rests();render();undoable('Mono notes cleared.',()=>S.fm.pats[p]=old)};
+$('finit').onclick=()=>{const old=S.fm;S.fm={...fmDefault(),pats:old.pats};render();undoable('Back to the default sound.',()=>S.fm={...old,pats:S.fm.pats})};
 $('fmute').onclick=()=>{S.fm.mute=!S.fm.mute;render()};
 for(const k of ['len','vel'])$('f_'+k).oninput=e=>{fcur()[k]=+e.target.value;render()};
-for(const n of OPN)$('al'+n).onclick=()=>{S.fm.algo=n;render()};
-for(const n of OPN){
- $('opb'+n).onclick=()=>{fop=n;render()};
- for(const w of WAVES)$('fw'+n+w).onclick=()=>{S.fm['w'+n]=w;render()};
-}
+for(const n of [1,2])for(const w of MWAVES)$('fw'+n+w).onclick=()=>{S.fm['w'+n]=w;render()};
+for(const w of SWAVES)$('fw3'+w).onclick=()=>{S.fm.w3=w;render()};
+for(const n of [1,2])$('so'+n).onclick=()=>{S.fm.so=n;render()};
+for(const m of ['lp','hp','bp'])$('fmd'+m).onclick=()=>{S.fm.fmode=m;render()};
 for(const w of WAVES)$('flw'+w).onclick=()=>{S.fm.flw=w;render()};
 for(const w of WAVES)$('flw2'+w).onclick=()=>{S.fm.flw2=w;render()};
 for(const n of [1,2,3,4])for(const [id,list] of [['ms'+n,MSRC],['md'+n,MDST]]){
  for(const [v,t] of list)$(id).add(new Option(t,v));
  $(id).onchange=e=>{S.fm[id]=e.target.value;render()};
 }
-const FK=['vol','flr','flr2','fshr','fshs','ma1','ma2','ma3','ma4',...OPN.flatMap(n=>['r'+n,'l'+n,'d'+n])];
+const FK=['vol','gl','o1','l1','o2','s2','fi2','l2','l3','noise','cut','res','dr','kt','fe','flr','flr2','fshr','fshs','ma1','ma2','ma3','ma4'];
 for(const k of FK)$('f_'+k).oninput=e=>{S.fm[k]=+e.target.value;render()};
-for(const [k,n] of ADSR){
- const l=document.createElement('label');l.className='kn';l.innerHTML=`<input type="range" id="f_${k}" min="0" max="100">${n}<output id="f_${k}O"></output>`;$('fadsr').append(l);FK.push(k);
+for(const [box,list] of [['fadsr',ADSR],['ffadsr',[['fa','Attack'],['fd','Decay'],['fs','Sustain'],['fr','Release']]]])for(const [k,n] of list){
+ const l=document.createElement('label');l.className='kn';l.innerHTML=`<input type="range" id="f_${k}" min="0" max="100">${n}<output id="f_${k}O"></output>`;$(box).append(l);FK.push(k);
  l.querySelector('input').oninput=e=>{S.fm[k]=+e.target.value;render()};
 }
 function renderFM(){
- const p=S.fm,x=fcur(),al=ALGOS[p.algo-1],press=(id,v)=>$(id).setAttribute('aria-pressed',!!v);
+ const p=S.fm,x=fcur(),press=(id,v)=>$(id).setAttribute('aria-pressed',!!v);
  $('fm').hidden=S.view!='f';press('tabF',S.view=='f');
  if(S.view!='f'){fmTone();return}
- $('algotext').textContent=al.text;
- for(const n of OPN)press('al'+n,p.algo==n);
+ for(const n of [1,2])for(const w of MWAVES)press('fw'+n+w,p['w'+n]==w);
+ for(const w of SWAVES)press('fw3'+w,p.w3==w);
+ press('so1',p.so==1);press('so2',p.so==2);for(const m of ['lp','hp','bp'])press('fmd'+m,p.fmode==m);
  for(const w of WAVES)press('flw'+w,p.flw==w);for(const w of WAVES)press('flw2'+w,p.flw2==w);
  for(const n of [1,2,3,4]){$('ms'+n).value=p['ms'+n];$('md'+n).value=p['md'+n]}
  arpShow('f','fm');
- const inUse=new Set(al.car.concat(al.mods.flat()));
- for(const n of OPN){press('opb'+n,fop==n);$('opsec'+n).hidden=fop!=n;$('opname'+n).textContent='Operator '+n+(al.car.includes(n-1)?' (heard)':inUse.has(n-1)?' (modulator)':' (not used by this algorithm)');for(const w of WAVES)press('fw'+n+w,p['w'+n]==w)}
  press('fmute',p.mute);
- for(const k of FK){$('f_'+k).value=p[k];$('f_'+k+'O').textContent=k[0]=='r'&&k.length>1?'\u00d7'+ratio(p[k]):k=='flr'||k=='flr2'?lfoHz(p[k]).toFixed(lfoHz(p[k])<1?2:1)+' Hz':p[k]}
+ for(const k of FK){$('f_'+k).value=p[k];$('f_'+k+'O').textContent=k=='o1'||k=='o2'?(p[k]>0?'+':'')+p[k]+' oct':k=='flr'||k=='flr2'?lfoHz(p[k]).toFixed(lfoHz(p[k])<1?2:1)+' Hz':p[k]}
  [...$('fsteps').children].forEach((b,k)=>{const i=PG.f*16+k,y=p.pats[S.pat][i];b.textContent=y.notes.length?y.notes.map(nm).reduce((t,n,j)=>t+(j?j%2?' ':'\n':'')+n,''):i+1;b.classList.toggle('on',y.notes.length>0);b.setAttribute('aria-pressed',i==fsel)});
  [...$('fkeys').children].forEach((b,i)=>{b.setAttribute('aria-pressed',x.notes.includes(12*(foct+1)+i));b.disabled=12*(foct+1)+i>84});
  $('fname').textContent='Step '+(fsel+1)+': '+(x.notes.map(nm).join(' ')||'rest');
@@ -1146,7 +1244,7 @@ function renderSample(){
  $('span').textContent='Plays '+(a*b.duration).toFixed(2)+'s to '+(z*b.duration).toFixed(2)+'s of '+b.duration.toFixed(2)+'s';
 }
 // mixer strips
-const chName=i=>isDrum(i)?S.tr[trackOf(i)].name:['Acid','Poly','FM'][i-8];
+const chName=i=>isDrum(i)?S.tr[trackOf(i)].name:['Acid','Poly','Mono'][i-8];
 const synthOf=i=>[S.acid,S.poly,S.fm][i-8];
 const channel=i=>isDrum(i)?S.tr[trackOf(i)]:synthOf(i);
 const getLevel=i=>channel(i).vol;
@@ -1318,9 +1416,9 @@ function upgrade(v){
  if(Array.isArray(v.vel))v.vel=v.vel.map(p=>rows(p,100));
  if(Array.isArray(v.lens))v.lens=v.lens.map(r=>pad(r,15,16));
  if(v.mix){v.mix={...mixDefault(),...v.mix};for(const k of ['sd','sr','sx','sc'])v.mix[k]=pad(v.mix[k],15,0);v.mix.solo=pad(v.mix.solo,15,false)}
- if(v.fm&&!v.fm.sines)Object.assign(v.fm,{w1:'sine',w2:'sine',w3:'sine',w4:'sine',sines:true});
+ // saves from the old FM synth keep their notes, mute and arp, and start on the default mono sound
+ if(v.fm&&!v.fm.mono){const k={};for(const n of ['pats','mute','ao','am','ar','ac','ag'])if(v.fm[n]!==undefined)k[n]=v.fm[n];v.fm=k}
  v.fm={...fmDefault(),...v.fm};
- if(v.fm.algo>8)v.fm.algo=1;
  for(const n of [1,2,3,4])if(!MDST.some(x=>x[0]==v.fm['md'+n]))Object.assign(v.fm,{['md'+n]:fmDefault()['md'+n],['ma'+n]:0});
  return v;
 }
@@ -1335,7 +1433,7 @@ function clean(v){
  for(const [part,pre] of [['acid','k_'],['poly','p_'],['fm','f_']])for(const k in o[part])if(k!='pats'&&$(pre+k)&&k!='len')range(o[part],k,pre+k);
  for(const k of ['master','fb','drive','crate','cdepth'])o.mix[k]=int(o.mix[k],0,100);for(const k of ['sd','sr','sx','sc'])o.mix[k]=o.mix[k].map(n=>int(n,0,100));
  synthDrums().forEach((d,i)=>{const t=o.tr[8+i];t.kind=d.kind;for(const k of ['dec','tone','snap'])t[k]=int(t[k],0,100)});
- o.fm.algo=int(o.fm.algo,1,8);for(const k of ['w1','w2','w3','w4','w5','w6','w7','w8','flw','flw2'])if(!WAVES.includes(o.fm[k]))o.fm[k]='sine';
+ for(const k of ['w1','w2'])if(!MWAVES.includes(o.fm[k]))o.fm[k]='sawtooth';if(!SWAVES.includes(o.fm.w3))o.fm.w3='square';o.fm.so=int(o.fm.so,1,2);if(!['lp','hp','bp'].includes(o.fm.fmode))o.fm.fmode='lp';for(const k of ['flw','flw2'])if(!WAVES.includes(o.fm[k]))o.fm[k]='sine';
  for(const n of [1,2,3,4])for(const [k,list] of [['ms'+n,MSRC],['md'+n,MDST]])if(!list.some(x=>x[0]==o.fm[k]))o.fm[k]=fmDefault()[k];
  o.fm.pats.forEach((p,a)=>p.forEach((x,i)=>{const y=v.fm?.pats?.[a]?.[i];x.notes=(Array.isArray(y?.notes)?y.notes:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<128).slice(0,4);x.len=int(Number(y?.len)||1,1,STEPS)}));
  if(!['sine','triangle','square','sawtooth'].includes(o.poly.lw))o.poly.lw='sine';if(o.poly.ldest!='pitch')o.poly.ldest='filter';if(!['sine','triangle','square','sawtooth'].includes(o.poly.lw2))o.poly.lw2='sine';if(o.poly.ldest2!='filter')o.poly.ldest2='pitch';
@@ -1606,7 +1704,7 @@ render();
   if(s){upgrade(s);const old=s.poly;if(old&&old.wave){const d=Math.round(old.det*.3);Object.assign(old,{w1:old.wave,w2:old.wave,fi1:-d,fi2:d});delete old.wave;delete old.det}
    S={...S,...s,acid:{...S.acid,...s.acid},poly:{...S.poly,...s.poly}};for(let i=0;i<8;i++){const raw=await get('s'+i);if(raw){buf[i]=await AC.decodeAudioData(raw.slice(0));raws[i]=raw}else S.tr[i].name=NAMES[i]}}
  }catch{say('Saved data is unavailable, so changes may not be kept.')}
- if(S.view=='f')say('Tap a step, then up to four keys. Hear step plays the sound.');
+ if(S.view=='f')say('Mono synth: with the arp off a step plays its lowest note. Turn the arp on to run through a chord.');
  if(S.view=='a')say('Tap a step, then pick its note under the grid.');
  if(S.view=='p')say('Tap a step, then up to four keys to build a chord.');
  ready=true;render();

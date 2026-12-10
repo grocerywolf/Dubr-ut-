@@ -10,15 +10,14 @@ Everything is saved in your browser (IndexedDB), including loaded samples. Use *
 
 ## What's in it
 
-- **Performance:** tap tempo, Rec button for finger drumming (hits snap to the nearest step), metronome click, on-screen keyboards for acid, poly and FM.
-- **Arpeggiators** on poly and FM (up, down, up/down, random, as played; 1-3 octaves; 1/8 to 1/32), for sequenced chords and held keys.
+- **Performance:** tap tempo, Rec button for finger drumming (hits snap to the nearest step), metronome click, on-screen keyboards for acid, poly and mono.
+- **Arpeggiators** on poly and mono (up, down, up/down, random, as played; 1-3 octaves; 1/8 to 1/32), for sequenced chords and held keys.
 - **Sample and hold** as a poly mod-matrix source.
 - **Flam** per step (with a per-track flam time) and **reverse** per sample track.
-- **8-operator FM** with 8 algorithms, two LFOs and sample and hold feeding the mod matrix.
 - **12 drum tracks:** 8 sample tracks (load your own audio, edit start, length and pitch) and 4 synthesized drums (sub kick, snare, hat, zap).
 - **Acid synth:** 303-style monophonic line with accent, slide, per-step note length and velocity, and its own delay.
 - **Poly synth:** 4 voices, 2 tunable oscillators plus noise, 4-pole low-pass filter, filter envelope, 2 LFOs, 4-slot modulation matrix, delay and reverb.
-- **FM synth:** 4 operators, 4 voices, 4 algorithms, LFO and a 4-slot modulation matrix.
+- **Mono synth** (Minimoog style): two oscillators plus a sub oscillator, noise, low, high and band pass 24 dB filter with its own envelope, drive, key tracking, glide, two LFOs, sample and hold and a 4-slot modulation matrix.
 - **Sequencer:** 4 patterns (A to D), up to 64 steps per instrument with a separate length for each (polymeter), swing, per-step velocity.
 - **Mixer:** level, mute and solo per channel, plus delay (tempo-synced rate and feedback), reverb, distortion and chorus sends.
 - **Song mode:** chain patterns into sections.
@@ -32,7 +31,7 @@ Everything is saved in your browser (IndexedDB), including loaded samples. Use *
 | Space | Play / stop |
 | 1 to 4 | Select pattern |
 | Q W E R / A S D F / Z X C V | Hit the 12 drum tracks (Drums tab) |
-| A to ; | Play notes (Acid, Poly, FM tabs) |
+| A to ; | Play notes (Acid, Poly, Mono tabs) |
 | Z / X | Octave down / up (synth tabs) |
 | Shift | Accent (Acid) |
 
