@@ -10,6 +10,8 @@ Everything is saved in your browser (IndexedDB), including loaded samples. Use *
 
 ## What's in it
 
+- **Motion sequencing:** with Rec armed, turn any acid, poly or mono knob while the pattern plays and the move is stored per step and replayed (red ring on knobs that have motion; Clear motion wipes the pattern's).
+- **Poly synth:** three oscillators (saw, square, triangle, sine, PWM), low, high and band pass filter, PWM, random LFO wave, and a matrix where each slot has a scale-by source and two destinations.
 - **Performance:** tap tempo, Rec button for finger drumming (hits snap to the nearest step), metronome click, on-screen keyboards for acid, poly and mono.
 - **Arpeggiators** on poly and mono (up, down, up/down, random, as played; 1-3 octaves; 1/8 to 1/32), for sequenced chords and held keys.
 - **Sample and hold** as a poly mod-matrix source.
@@ -17,7 +19,7 @@ Everything is saved in your browser (IndexedDB), including loaded samples. Use *
 - **12 drum tracks:** 8 sample tracks (load your own audio, edit start, length and pitch) and 4 synthesized drums (sub kick, snare, hat, zap).
 - **Acid synth:** 303-style monophonic line with accent, slide, per-step note length and velocity, and its own delay.
 - **Poly synth:** 4 voices, 2 tunable oscillators plus noise, 4-pole low-pass filter, filter envelope, 2 LFOs, 4-slot modulation matrix, delay and reverb.
-- **Mono synth** (Minimoog style): two oscillators plus a sub oscillator, noise, low, high and band pass 24 dB filter with its own envelope, drive, key tracking, glide, two LFOs, sample and hold and a 4-slot modulation matrix.
+- **Mono synth** (Minimoog style): two oscillators plus a sub oscillator, noise, low, high and band pass 24 dB filter with its own envelope, drive, key tracking, glide, PWM, two LFOs (including a random wave), sample and hold and a 4-slot modulation matrix.
 - **Sequencer:** 4 patterns (A to D), up to 64 steps per instrument with a separate length for each (polymeter), swing, per-step velocity.
 - **Mixer:** level, mute and solo per channel, plus delay (tempo-synced rate and feedback), reverb, distortion and chorus sends.
 - **Song mode:** chain patterns into sections.
