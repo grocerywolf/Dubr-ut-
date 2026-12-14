@@ -11,6 +11,7 @@ Everything is saved in your browser (IndexedDB), including loaded samples. Use *
 ## What's in it
 
 - **Motion sequencing:** with Rec armed, turn any acid, poly or mono knob while the pattern plays and the move is stored per step and replayed (red ring on knobs that have motion; Clear motion wipes the pattern's).
+- **Clear pattern / Clear song:** Song tab, under Copy/Paste. Clear pattern empties the current pattern (all drum hits including kick, acid/poly/mono notes, velocities, step lengths, motion). Clear song empties all four patterns and resets the song to one 4-bar section A. Both are undoable; sounds, samples and mixer are untouched.
 - **Poly synth:** three oscillators (saw, square, triangle, sine, PWM), low, high and band pass filter, PWM, random LFO wave, and a matrix where each slot has a scale-by source and two destinations.
 - **Performance:** tap tempo, Rec button for finger drumming (hits snap to the nearest step), metronome click, on-screen keyboards for acid, poly and mono.
 - **Arpeggiators** on poly and mono (up, down, up/down, random, as played; 1-3 octaves; 1/8 to 1/32), for sequenced chords and held keys.
