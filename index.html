@@ -679,17 +679,120 @@ section.folded>:not(.fold){display:none!important}
 }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* phone-first: transport, 8 track pads, 16 big steps (4x4), sound controls, full pattern map */
+:root{--bg:#1d2126;--panel:#2a3038;--line:#454e59;--fg:#eef0ea;--dim:#a3adb8;--hot:#ffcf33;--play:#4fd6c2;--font:'Chakra Petch',system-ui,sans-serif;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--font)}
+main{max-width:460px;margin:0 auto;padding-block:14px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+h1{font-size:18px;margin:0;letter-spacing:.08em;text-transform:uppercase}
+button{font:600 14px var(--font);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:44px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--play);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--hot);border-color:var(--hot);color:#1d2126}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#tracks button{min-height:52px;font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 4px}
+#tracks button.muted{opacity:.45}
+#tracks button.hit{box-shadow:0 0 0 3px var(--play)}
+#steps button{aspect-ratio:1/.82;font-size:12px;color:var(--dim)}
+#steps button:nth-child(4n+1){border-color:var(--dim)}
+#steps button[aria-pressed="true"]{color:#1d2126}
+#steps button.now{box-shadow:0 0 0 3px var(--play)}
+input[type=range]{accent-color:var(--hot);margin:0}
+section{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+#name{font-size:14px;overflow-wrap:anywhere}
+#map{display:grid;gap:3px}
+#map div{display:grid;grid-template-columns:repeat(16,1fr);gap:2px}
+#map i{height:9px;background:var(--panel)}#map i.on{background:var(--hot)}#map i.now{outline:1px solid var(--play)}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.view{display:flex;flex-direction:column;gap:14px}
+#asteps button,#psteps button,#fsteps button{min-height:54px;font-size:13px;line-height:1.25;color:var(--dim);white-space:pre-line;padding:2px}
+#asteps button.on,#psteps button.on,#fsteps button.on{color:var(--fg);border-color:var(--hot);background:#4a4222}
+#asteps button[aria-pressed="true"],#psteps button[aria-pressed="true"],#fsteps button[aria-pressed="true"]{background:var(--hot);color:#1d2126}
+#asteps button.now,#psteps button.now,#fsteps button.now{box-shadow:0 0 0 3px var(--play)}
+#keys,#pkeys,#fkeys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+#keys button.sharp,#pkeys button.sharp,#fkeys button.sharp{background:#14171b}
+#keys button[aria-pressed="true"],#pkeys button[aria-pressed="true"],#fkeys button[aria-pressed="true"]{background:var(--hot);color:#1d2126}
+.knobs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 4px}
+.knobs.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kn{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--dim)}
+.kn output{color:var(--fg);text-align:center}
+.dial{width:62px;height:62px;border-radius:50%;position:relative;touch-action:none;cursor:ns-resize;background:conic-gradient(from 225deg,var(--hot) var(--a),var(--line) 0 270deg,transparent 0)}
+.dial::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--panel);border:1px solid var(--line)}
+.dial::after{content:"";position:absolute;left:calc(50% - 2px);top:9px;width:4px;height:18px;border-radius:2px;background:var(--fg);transform-origin:2px 22px;transform:rotate(calc(var(--a) - 135deg))}
+.dial:focus-visible{outline:2px solid var(--play);outline-offset:2px}
+#adsr,#padsr,#fadsr,#pfadsr,#ffadsr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#adsr input,#padsr input,#fadsr input,#pfadsr input,#ffadsr input{writing-mode:vertical-lr;direction:rtl;width:44px;height:110px;min-height:0;touch-action:none}
+.grid button.out{opacity:.3}#map i.out{opacity:.2}
+.knobs.one{grid-template-columns:minmax(0,1fr)}
+.knobs.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+#slist{display:flex;flex-direction:column;gap:8px}
+.sec{display:grid;grid-template-columns:52px 44px minmax(0,1fr) 44px 48px;gap:6px;align-items:center;text-align:center;font-size:13px;font-variant-numeric:tabular-nums}
+.sec.now{outline:3px solid var(--play);outline-offset:2px;border-radius:6px}
+button:disabled{opacity:.4;cursor:default}
+.strip{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,3fr);gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
+.who{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px}.who span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.who .row{gap:6px}
+.strip .dial{width:56px;height:56px}.strip .dial::after{height:15px;transform-origin:2px 19px}
+#wave{width:100%;height:80px;display:block;background:#14171b;border-radius:6px}#span{font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+.octs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+#steps button{white-space:pre-line;line-height:1.25}#steps button.pick{outline:3px solid var(--fg);outline-offset:-6px}
+.knobs.five{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+.strip{display:flex;flex-direction:column;align-items:stretch}.who{flex-direction:row;align-items:center;justify-content:space-between}.who .row button{min-width:52px}
+.six{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+select{font:600 14px var(--font);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:44px;width:100%;min-width:0;padding:0 6px}
+.slot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 76px;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:8px}
+.slot .sel{display:contents}.slot .w2{grid-column:span 2}.kn.mot .dial{outline:2px solid #d94040;outline-offset:2px}.xport{flex-wrap:wrap}.xport button{min-width:76px}
+#msg{font-size:13px;color:var(--dim);min-height:18px;margin:0}
+.foldbar{display:flex;gap:8px}.foldbar button{flex:1;min-height:34px;font-size:12px}
+.fold{display:flex;justify-content:space-between;align-items:center;min-height:34px;padding:0 6px;background:none;border:0;border-radius:4px;color:var(--dim);font:600 12px var(--font);letter-spacing:.08em;text-transform:uppercase;text-align:left}
+.fold span{transition:transform .15s;display:inline-block}
+.folded>.fold span{transform:rotate(-90deg)}
+section.folded>:not(.fold){display:none!important}
+.sfold{display:flex;align-items:center;gap:6px;min-width:0;min-height:40px;padding:0 4px;background:none;border:0;color:var(--fg);font:600 13px var(--font);text-align:left}
+.sfold span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.sfold i{font-style:normal;color:var(--dim);transition:transform .15s}
+.strip.folded .sfold i{transform:rotate(-90deg)}.strip.folded>.knobs{display:none}
+.pages button{min-height:36px;font-size:12px;padding:0 2px}
+.pages button.now{box-shadow:0 0 0 2px var(--play)}
+.xport{display:flex;gap:8px}.xport button{flex:1;min-height:40px}
+#rec[aria-pressed=true]{background:#e5484d;border-color:#e5484d;color:#fff}
+.kbd{position:relative;display:flex;height:104px;touch-action:none;user-select:none;-webkit-user-select:none}
+.kbd .wk{flex:1;background:#e8ecef;border:1px solid #1d2126;border-radius:0 0 4px 4px}
+.kbd .bk{position:absolute;top:0;width:4.2%;height:62%;background:#14171a;border:1px solid #000;border-radius:0 0 3px 3px;z-index:1}
+.kbd .on{background:var(--hot)}.kbd .dim{opacity:.3}
+.koct{flex:1;text-align:center;font-size:13px;color:var(--dim)}
+.side,.seq{display:contents}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}.top button{min-height:36px;min-width:36px;border-radius:50%;padding:0}
+#help{font-size:13px;color:var(--dim);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 12px;line-height:1.5}
+#msg:empty{display:none}
+main.basic .adv{display:none!important}
+#kbbar{position:sticky;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:6px 0 max(6px,env(safe-area-inset-bottom,0px))}
+#kbbar .kw{display:flex;flex-direction:column;gap:6px}#kbbar .kw[hidden]{display:none}
+#kbbar .row button{min-height:34px;font-size:12px}#kbbar .row button:nth-child(1),#kbbar .row button:nth-child(3){flex:0 0 44px}#kbbar .kbd{height:70px}
+#kbbar.min .kbd{display:none}
+@media (min-width:900px){
+ main{max-width:1280px;display:grid;grid-template-columns:auto minmax(0,1fr) 220px;column-gap:24px;align-items:center}
+ main>.top{grid-column:1;grid-row:1}main>.row{grid-column:2;grid-row:1}main>.knobs.two{grid-column:3;grid-row:1}main>.xport{grid-column:2;grid-row:2}
+ main>.tabs{grid-column:1/-1;grid-template-columns:repeat(7,minmax(0,1fr))}
+ main>#help,main>#msg,main>.foldbar,main>.view,main>#kbbar{grid-column:1/-1;align-self:start;min-width:0}
+ #drums:not([hidden]),#acid:not([hidden]),#poly:not([hidden]),#fm:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:28px;align-items:start}
+ .side{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px 24px;align-content:start;align-items:start;min-width:0}
+ .seq{display:flex;flex-direction:column;gap:14px;position:sticky;top:14px;max-height:calc(100vh - 28px);overflow-y:auto;padding:4px;min-width:0}
+ #strips:not([hidden]){display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px 24px}
+ #song,#setup{max-width:640px;width:100%;justify-self:center}
+}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap">
 </head>
 <body>
 <main>
-<h1>Dubräut</h1>
+<div class="top"><h1>Dubräut</h1><button id="helpb" aria-pressed="false" aria-label="Help">?</button></div>
 <div class="row"><button id="play" aria-pressed="false">Play</button><div class="row" id="pats"></div></div>
 <div class="knobs two"><label>Tempo<input type="range" id="bpm" min="60" max="200"><output id="bpmO"></output></label><label>Swing<input type="range" id="swing" min="0" max="50"><output id="swingO"></output></label></div>
 <div class="xport"><button id="tap">Tap tempo</button><button id="rec" aria-pressed="false">Rec</button><button id="click" aria-pressed="false">Click</button><button id="mclear">Clear motion</button></div>
-<div class="tabs"><button id="tabD">Drums</button><button id="tabA">Acid</button><button id="tabP">Poly</button><button id="tabF">Mono</button><button id="tabM">Mix</button><button id="tabS">Song</button></div>
-<p id="keyhint">Keyboard: Space play or stop · 1 to 4 patterns · Drums tab: Q W E R, A S D F, Z X C V hit the 12 tracks · Synth tabs: A to ; play notes, Z and X change octave, Shift accents the acid synth</p>
-<p id="msg" role="status">Tap a track pad to hear it, then tap steps below.</p>
-<div class="foldbar"><button id="foldall">Collapse all</button><button id="openall">Expand all</button></div>
+<div class="tabs"><button id="tabD">Drums</button><button id="tabA">Acid</button><button id="tabP">Poly</button><button id="tabF">Mono</button><button id="tabM">Mix</button><button id="tabS">Song</button><button id="tabX">Setup</button></div>
+<div id="help" hidden></div>
+<p id="msg" role="status"></p>
+<div class="foldbar"><button id="foldall">Collapse all</button><button id="openall">Expand all</button><button id="advb" aria-pressed="false" hidden>Advanced</button></div>
 <div class="view" id="drums">
 <div class="grid" id="tracks"></div>
 <section>
@@ -710,7 +813,6 @@ section.folded>:not(.fold){display:none!important}
 </section>
 <section><div>Volume envelope (ADSR)</div><div id="adsr"></div></section>
 <section><div>Delay</div><div class="row"><button id="av1">1/16</button><button id="av2">1/8</button><button id="av3">3/16</button><button id="av4">1/4</button></div><div class="knobs two" id="aknobs"></div></section>
-<section><div>Keyboard</div><div class="row"><button id="kdn_a">Oct −</button><span class="koct" id="koct_a"></span><button id="kup_a">Oct +</button></div><div class="kbd" id="kb_a"></div></section>
 <section><div class="knobs one"><label>Steps<input type="range" id="len_a" min="1" max="64"><output id="len_aO"></output></label></div><div class="grid" id="asteps"></div></section>
 <section>
 <div id="aname"></div>
@@ -732,11 +834,10 @@ section.folded>:not(.fold){display:none!important}
 <section><div>LFO 1</div><div class="row"><button id="ldfilter">To filter</button><button id="ldpitch">To osc 2 pitch</button></div><div class="row"><button id="lwsine">Sine</button><button id="lwtriangle">Triangle</button><button id="lwsquare">Square</button><button id="lwsawtooth">Saw</button><button id="lwrandom">Random</button></div><div class="knobs two" id="lknobs"></div></section>
 <section><div>LFO 2</div><div class="row"><button id="ld2filter">To filter</button><button id="ld2pitch">To osc 2 pitch</button></div><div class="row"><button id="lw2sine">Sine</button><button id="lw2triangle">Triangle</button><button id="lw2square">Square</button><button id="lw2sawtooth">Saw</button><button id="lw2random">Random</button></div><div class="knobs two" id="lknobs2"></div></section>
 <section><div>Volume envelope (ADSR)</div><div id="padsr"></div></section>
-<section><div>Modulation matrix: source, scale by, two destinations</div><div style="font-size:12px;color:var(--dim)">Each slot sends its source (optionally × another source) to two destinations.</div><div class="slot"><select id="pxs1" aria-label="Slot 1 source"></select><select id="pxm1" aria-label="Slot 1 scale by"></select><span></span><select class="w2" id="pxd1" aria-label="Slot 1 destination 1"></select><div class="knobs one" id="pxk1"></div><select class="w2" id="pxe1" aria-label="Slot 1 destination 2"></select><div class="knobs one" id="pxj1"></div></div><div class="slot"><select id="pxs2" aria-label="Slot 2 source"></select><select id="pxm2" aria-label="Slot 2 scale by"></select><span></span><select class="w2" id="pxd2" aria-label="Slot 2 destination 1"></select><div class="knobs one" id="pxk2"></div><select class="w2" id="pxe2" aria-label="Slot 2 destination 2"></select><div class="knobs one" id="pxj2"></div></div><div class="slot"><select id="pxs3" aria-label="Slot 3 source"></select><select id="pxm3" aria-label="Slot 3 scale by"></select><span></span><select class="w2" id="pxd3" aria-label="Slot 3 destination 1"></select><div class="knobs one" id="pxk3"></div><select class="w2" id="pxe3" aria-label="Slot 3 destination 2"></select><div class="knobs one" id="pxj3"></div></div><div class="slot"><select id="pxs4" aria-label="Slot 4 source"></select><select id="pxm4" aria-label="Slot 4 scale by"></select><span></span><select class="w2" id="pxd4" aria-label="Slot 4 destination 1"></select><div class="knobs one" id="pxk4"></div><select class="w2" id="pxe4" aria-label="Slot 4 destination 2"></select><div class="knobs one" id="pxj4"></div></div></section>
+<section><div>Modulation matrix: source, scale by, two destinations</div><div class="slot"><select id="pxs1" aria-label="Slot 1 source"></select><select id="pxm1" aria-label="Slot 1 scale by"></select><span></span><select class="w2" id="pxd1" aria-label="Slot 1 destination 1"></select><div class="knobs one" id="pxk1"></div><select class="w2" id="pxe1" aria-label="Slot 1 destination 2"></select><div class="knobs one" id="pxj1"></div></div><div class="slot"><select id="pxs2" aria-label="Slot 2 source"></select><select id="pxm2" aria-label="Slot 2 scale by"></select><span></span><select class="w2" id="pxd2" aria-label="Slot 2 destination 1"></select><div class="knobs one" id="pxk2"></div><select class="w2" id="pxe2" aria-label="Slot 2 destination 2"></select><div class="knobs one" id="pxj2"></div></div><div class="slot"><select id="pxs3" aria-label="Slot 3 source"></select><select id="pxm3" aria-label="Slot 3 scale by"></select><span></span><select class="w2" id="pxd3" aria-label="Slot 3 destination 1"></select><div class="knobs one" id="pxk3"></div><select class="w2" id="pxe3" aria-label="Slot 3 destination 2"></select><div class="knobs one" id="pxj3"></div></div><div class="slot"><select id="pxs4" aria-label="Slot 4 source"></select><select id="pxm4" aria-label="Slot 4 scale by"></select><span></span><select class="w2" id="pxd4" aria-label="Slot 4 destination 1"></select><div class="knobs one" id="pxk4"></div><select class="w2" id="pxe4" aria-label="Slot 4 destination 2"></select><div class="knobs one" id="pxj4"></div></div></section>
 <section><div>Delay</div><div class="row"><button id="dv1">1/16</button><button id="dv2">1/8</button><button id="dv3">3/16</button><button id="dv4">1/4</button></div><div class="knobs two" id="dknobs"></div></section>
 <section><div>Reverb</div><div class="knobs two" id="rknobs"></div></section>
 <section><div>Arpeggiator</div><div class="row"><button id="parp" aria-pressed="false">Arp: off</button><select id="pamode" aria-label="Arp order"></select></div><div class="row" id="parate"><button data-v="0.5">1/8</button><button data-v="1">1/16</button><button data-v="1.5">1/16T</button><button data-v="2">1/32</button></div><div class="row" id="paoct"><button data-v="1">1 oct</button><button data-v="2">2 oct</button><button data-v="3">3 oct</button></div><div class="knobs one"><label>Gate<input type="range" id="p_ag" min="5" max="100"><output id="p_agO"></output></label></div></section>
-<section><div>Keyboard</div><div class="row"><button id="kdn_p">Oct −</button><span class="koct" id="koct_p"></span><button id="kup_p">Oct +</button></div><div class="kbd" id="kb_p"></div></section>
 <section><div class="knobs one"><label>Steps<input type="range" id="len_p" min="1" max="64"><output id="len_pO"></output></label></div><div class="grid" id="psteps"></div></section>
 <section>
 <div id="pname"></div>
@@ -758,9 +859,8 @@ section.folded>:not(.fold){display:none!important}
 <section><div>LFO 1</div><div class="row"><button id="flwsine">Sine</button><button id="flwtriangle">Triangle</button><button id="flwsquare">Square</button><button id="flwsawtooth">Saw</button><button id="flwrandom">Random</button></div><div class="knobs one"><label>Rate<input type="range" id="f_flr" min="0" max="100"><output id="f_flrO"></output></label></div></section>
 <section><div>LFO 2</div><div class="row"><button id="flw2sine">Sine</button><button id="flw2triangle">Triangle</button><button id="flw2square">Square</button><button id="flw2sawtooth">Saw</button><button id="flw2random">Random</button></div><div class="knobs one"><label>Rate<input type="range" id="f_flr2" min="0" max="100"><output id="f_flr2O"></output></label></div></section>
 <section><div>Sample and hold</div><div class="knobs two"><label>Rate<input type="range" id="f_fshr" min="0" max="100"><output id="f_fshrO"></output></label><label>Slew<input type="range" id="f_fshs" min="0" max="100"><output id="f_fshsO"></output></label></div></section>
-<section><div>Modulation matrix: source, scale by, two destinations</div><div style="font-size:12px;color:var(--dim)">Each slot sends its source (optionally × another source) to two destinations.</div><div class="slot"><select id="ms1" aria-label="Slot 1 source"></select><select id="mx1" aria-label="Slot 1 scale by"></select><span></span><select class="w2" id="md1" aria-label="Slot 1 destination 1"></select><div class="knobs one"><label>Amount 1<input type="range" id="f_ma1" min="-100" max="100"><output id="f_ma1O"></output></label></div><select class="w2" id="me1" aria-label="Slot 1 destination 2"></select><div class="knobs one"><label>Amount 2<input type="range" id="f_mb1" min="-100" max="100"><output id="f_mb1O"></output></label></div></div><div class="slot"><select id="ms2" aria-label="Slot 2 source"></select><select id="mx2" aria-label="Slot 2 scale by"></select><span></span><select class="w2" id="md2" aria-label="Slot 2 destination 1"></select><div class="knobs one"><label>Amount 1<input type="range" id="f_ma2" min="-100" max="100"><output id="f_ma2O"></output></label></div><select class="w2" id="me2" aria-label="Slot 2 destination 2"></select><div class="knobs one"><label>Amount 2<input type="range" id="f_mb2" min="-100" max="100"><output id="f_mb2O"></output></label></div></div><div class="slot"><select id="ms3" aria-label="Slot 3 source"></select><select id="mx3" aria-label="Slot 3 scale by"></select><span></span><select class="w2" id="md3" aria-label="Slot 3 destination 1"></select><div class="knobs one"><label>Amount 1<input type="range" id="f_ma3" min="-100" max="100"><output id="f_ma3O"></output></label></div><select class="w2" id="me3" aria-label="Slot 3 destination 2"></select><div class="knobs one"><label>Amount 2<input type="range" id="f_mb3" min="-100" max="100"><output id="f_mb3O"></output></label></div></div><div class="slot"><select id="ms4" aria-label="Slot 4 source"></select><select id="mx4" aria-label="Slot 4 scale by"></select><span></span><select class="w2" id="md4" aria-label="Slot 4 destination 1"></select><div class="knobs one"><label>Amount 1<input type="range" id="f_ma4" min="-100" max="100"><output id="f_ma4O"></output></label></div><select class="w2" id="me4" aria-label="Slot 4 destination 2"></select><div class="knobs one"><label>Amount 2<input type="range" id="f_mb4" min="-100" max="100"><output id="f_mb4O"></output></label></div></div></section>
+<section><div>Modulation matrix: source, scale by, two destinations</div><div class="slot"><select id="ms1" aria-label="Slot 1 source"></select><select id="mx1" aria-label="Slot 1 scale by"></select><span></span><select class="w2" id="md1" aria-label="Slot 1 destination 1"></select><div class="knobs one"><label>Amount 1<input type="range" id="f_ma1" min="-100" max="100"><output id="f_ma1O"></output></label></div><select class="w2" id="me1" aria-label="Slot 1 destination 2"></select><div class="knobs one"><label>Amount 2<input type="range" id="f_mb1" min="-100" max="100"><output id="f_mb1O"></output></label></div></div><div class="slot"><select id="ms2" aria-label="Slot 2 source"></select><select id="mx2" aria-label="Slot 2 scale by"></select><span></span><select class="w2" id="md2" aria-label="Slot 2 destination 1"></select><div class="knobs one"><label>Amount 1<input type="range" id="f_ma2" min="-100" max="100"><output id="f_ma2O"></output></label></div><select class="w2" id="me2" aria-label="Slot 2 destination 2"></select><div class="knobs one"><label>Amount 2<input type="range" id="f_mb2" min="-100" max="100"><output id="f_mb2O"></output></label></div></div><div class="slot"><select id="ms3" aria-label="Slot 3 source"></select><select id="mx3" aria-label="Slot 3 scale by"></select><span></span><select class="w2" id="md3" aria-label="Slot 3 destination 1"></select><div class="knobs one"><label>Amount 1<input type="range" id="f_ma3" min="-100" max="100"><output id="f_ma3O"></output></label></div><select class="w2" id="me3" aria-label="Slot 3 destination 2"></select><div class="knobs one"><label>Amount 2<input type="range" id="f_mb3" min="-100" max="100"><output id="f_mb3O"></output></label></div></div><div class="slot"><select id="ms4" aria-label="Slot 4 source"></select><select id="mx4" aria-label="Slot 4 scale by"></select><span></span><select class="w2" id="md4" aria-label="Slot 4 destination 1"></select><div class="knobs one"><label>Amount 1<input type="range" id="f_ma4" min="-100" max="100"><output id="f_ma4O"></output></label></div><select class="w2" id="me4" aria-label="Slot 4 destination 2"></select><div class="knobs one"><label>Amount 2<input type="range" id="f_mb4" min="-100" max="100"><output id="f_mb4O"></output></label></div></div></section>
 <section><div>Arpeggiator</div><div class="row"><button id="farp" aria-pressed="false">Arp: off</button><select id="famode" aria-label="Arp order"></select></div><div class="row" id="farate"><button data-v="0.5">1/8</button><button data-v="1">1/16</button><button data-v="1.5">1/16T</button><button data-v="2">1/32</button></div><div class="row" id="faoct"><button data-v="1">1 oct</button><button data-v="2">2 oct</button><button data-v="3">3 oct</button></div><div class="knobs one"><label>Gate<input type="range" id="f_ag" min="5" max="100"><output id="f_agO"></output></label></div></section>
-<section><div>Keyboard</div><div class="row"><button id="kdn_f">Oct −</button><span class="koct" id="koct_f"></span><button id="kup_f">Oct +</button></div><div class="kbd" id="kb_f"></div></section>
 <section><div class="knobs one"><label>Steps<input type="range" id="len_f" min="1" max="64"><output id="len_fO"></output></label></div><div class="grid" id="fsteps"></div></section>
 <section><div id="fname"></div><div class="knobs two"><label>Note length<input type="range" id="f_len" min="1" max="64"><output id="f_lenO"></output></label><label>Velocity<input type="range" id="f_vel" min="1" max="127"><output id="f_velO"></output></label></div><div id="fkeys"></div>
 <div>Octave</div><div class="octs"><button id="fo0">0</button><button id="fo1">1</button><button id="fo2">2</button><button id="fo3">3</button><button id="fo4">4</button><button id="fo5">5</button><button id="fo6">6</button></div>
@@ -777,11 +877,18 @@ section.folded>:not(.fold){display:none!important}
 <div class="row"><button id="mloop">Loop pattern</button><button id="msong">Play song</button></div>
 <section><div>Arrangement</div><div id="slist"></div><div class="row"><button id="add0">Add A</button><button id="add1">Add B</button><button id="add2">Add C</button><button id="add3">Add D</button></div></section>
 <section><div id="cname"></div><div class="row"><button id="copy">Copy</button><button id="paste">Paste</button></div><div class="row"><button id="pclr">Clear pattern</button><button id="sclr">Clear song</button></div></section>
+</div>
+<div class="view" id="setup" hidden>
 <section id="midisec"><div>MIDI controller</div><div class="row"><button id="men">Enable MIDI</button><button id="mlearn" aria-pressed="false">MIDI learn</button><button id="mccl">Clear mappings</button></div><div class="row"><select id="min" aria-label="MIDI input"></select><select id="mch" aria-label="MIDI channel"></select></div><div class="row"><select id="mmap" aria-label="Drum pad notes"><option value="0">Pads: notes 36 to 47 play tracks 1 to 12</option><option value="1">General MIDI drum notes</option></select></div><div id="mstat" style="font-size:13px;color:var(--dim);min-height:18px"></div></section>
 <section><div>Export MIDI file</div><div class="row"><button id="xmsong" class="saver">Export song</button><button id="xmpat" class="saver">Export pattern, 4 bars</button></div></section>
 <section><div>Export audio (WAV in a zip)</div><div class="row"><button id="xsong" class="saver">Export song</button><button id="xpat" class="saver">Export pattern, 4 bars</button></div></section>
 <section><div>Audio check</div><div class="row"><button id="achk">Check audio</button><button id="arestart">Restart audio</button></div></section>
 <section><div>Project backup (includes your samples)</div><div class="row"><button id="bsave" class="saver">Save backup</button><button id="bload">Restore backup</button></div><input type="file" id="bfile" accept=".json,application/json" hidden></section>
+</div>
+<div id="kbbar" hidden>
+<div class="kw" id="kw_a" hidden><div class="row"><button id="kdn_a">−</button><span class="koct" id="koct_a"></span><button id="kup_a">+</button><button class="kbh">Hide keys</button></div><div class="kbd" id="kb_a"></div></div>
+<div class="kw" id="kw_p" hidden><div class="row"><button id="kdn_p">−</button><span class="koct" id="koct_p"></span><button id="kup_p">+</button><button class="kbh">Hide keys</button></div><div class="kbd" id="kb_p"></div></div>
+<div class="kw" id="kw_f" hidden><div class="row"><button id="kdn_f">−</button><span class="koct" id="koct_f"></span><button id="kup_f">+</button><button class="kbh">Hide keys</button></div><div class="kbd" id="kb_f"></div></div>
 </div>
 </main>
 <script>
@@ -1362,11 +1469,11 @@ for(const [k,n,lo=0,hi=100] of KNOBS){
  const l=document.createElement('label');l.innerHTML=`${n}<input type="range" id="k_${k}" min="${lo}" max="${hi}"><output id="k_${k}O"></output>`;$('knobs').append(l);
  l.querySelector('input').oninput=e=>{S.acid[k]=+e.target.value;render()};
 }
-$('tabD').onclick=()=>{S.view='d';say('Tap a track pad to hear it, then tap steps below.');render()};$('tabM').onclick=()=>{S.view='m';say('M mutes a channel. S solos it.');render()};
-$('tabF').onclick=()=>{S.view='f';say('Mono synth: with the arp off a step plays its lowest note. Turn the arp on to run through a chord.');render()};
-$('tabS').onclick=()=>{S.view='s';say('Each bar is 16 steps. Tap a section letter to change it.');render()};
-$('tabP').onclick=()=>{S.view='p';say('Tap a step, then up to four keys to build a chord.');render()};
-$('tabA').onclick=()=>{S.view='a';say('Tap a step, then pick its note under the grid.');render()};
+$('tabD').onclick=()=>{S.view='d';render()};$('tabM').onclick=()=>{S.view='m';render()};
+$('tabF').onclick=()=>{S.view='f';render()};
+$('tabX').onclick=()=>{S.view='x';render()};$('tabS').onclick=()=>{S.view='s';render()};
+$('tabP').onclick=()=>{S.view='p';render()};
+$('tabA').onclick=()=>{S.view='a';render()};
 for(const v of [1,2,3,4])$('av'+v).onclick=()=>{S.acid.dv=v;render()};
 for(const [k,n] of [['fb','Feedback'],['dmix','Mix']]){
  const l=document.createElement('label');l.innerHTML=`${n}<input type="range" id="k_${k}" min="0" max="100"><output id="k_${k}O"></output>`;$('aknobs').append(l);
@@ -1397,6 +1504,7 @@ function render(){
  renderFM();
  renderSample();
  renderMix();
+ chrome();
  const t=S.tr[S.sel];
  [...$('pats').children].forEach((b,i)=>{b.textContent='ABCD'[i];b.setAttribute('aria-pressed',i==S.pat)});
  [...$('tracks').children].forEach((b,i)=>{b.textContent=S.tr[i].name;b.setAttribute('aria-pressed',i==S.sel);b.classList.toggle('muted',S.tr[i].mute)});
@@ -2169,9 +2277,13 @@ $('file').onchange=async e=>{
 };
 // collapsible sections: tap a heading to fold it away
 const FOLDID=[['name','Track'],['smpsec','Sample edit'],['synsec','Synth drum'],['steps','Steps'],['map','Pattern map'],['wsaw','Sound'],['adsr','Volume envelope'],['av1','Delay'],['asteps','Steps'],['aname','Step editor'],['pxs1','Modulation matrix'],['psteps','Steps'],['pname','Step editor'],['algotext','Algorithm'],['opb1','Operators'],['ms1','Modulation matrix'],['fsteps','Steps'],['fname','Step editor'],['cname','Copy and paste']];
-const VIEWID={d:'drums',a:'acid',p:'poly',f:'fm',m:'mixer',s:'song'};
+const VIEWID={d:'drums',a:'acid',p:'poly',f:'fm',m:'mixer',s:'song',x:'setup'};
 let folds={};try{folds=JSON.parse(localStorage.getItem('dubraut-folds')||'{}')||{}}catch{}
 const saveFolds=()=>{try{localStorage.setItem('dubraut-folds',JSON.stringify(folds))}catch{}};
+const DEFOLD=new Set(['poly:Oscillator 3','poly:Sample and hold','poly:LFO 2','poly:Modulation matrix','poly:Delay','poly:Reverb','poly:Arpeggiator','poly:Pulse width (PWM wave)','fm:LFO 2','fm:Sample and hold','fm:Modulation matrix','fm:Arpeggiator','fm:Pulse width (PWM wave)','acid:Delay','mixer:Delay send','mixer:Distortion and chorus','setup:Audio check']);
+const ADV=new Set(['poly:Oscillator 3','poly:Pulse width (PWM wave)','poly:Sample and hold','poly:LFO 2','poly:Modulation matrix','poly:Delay','poly:Reverb','fm:Pulse width (PWM wave)','fm:LFO 2','fm:Sample and hold','fm:Modulation matrix','acid:Delay']);
+let adv=false;try{adv=localStorage.getItem('dubraut-adv')=='1'}catch{}
+let kbmin=false;try{kbmin=localStorage.getItem('dubraut-kbmin')=='1'}catch{}
 const foldAt=(sec,on)=>{sec.classList.toggle('folded',on);(sec.querySelector(':scope > .fold')||sec.querySelector('.sfold')).setAttribute('aria-expanded',!on)};
 document.querySelectorAll('main section').forEach(sec=>{
  const view=sec.closest('.view').id;
@@ -2181,8 +2293,8 @@ document.querySelectorAll('main section').forEach(sec=>{
  if(cand&&cand.textContent.trim().toLowerCase().startsWith(title.toLowerCase()))cand.hidden=true;
  const key=view+':'+title,b=document.createElement('button');
  b.className='fold';b.append(title);const a=document.createElement('span');a.textContent='▾';a.setAttribute('aria-hidden','true');b.append(a);
- b.onclick=()=>{const on=!sec.classList.contains('folded');foldAt(sec,on);if(on)folds[key]=1;else delete folds[key];saveFolds()};
- sec.prepend(b);sec.dataset.fold=key;foldAt(sec,!!folds[key]);
+ b.onclick=()=>{const on=!sec.classList.contains('folded');foldAt(sec,on);folds[key]=on?1:0;saveFolds()};
+ sec.prepend(b);sec.dataset.fold=key;foldAt(sec,folds[key]===undefined?DEFOLD.has(key):!!folds[key]);if(ADV.has(key))sec.classList.add('adv');
 });
 // mixer channels fold the same way; Mute and Solo stay in reach
 document.querySelectorAll('.strip').forEach(r=>{
@@ -2191,8 +2303,32 @@ document.querySelectorAll('.strip').forEach(r=>{
  foldAt(r,!!folds[key]);
 });
 function foldAll(on){
- document.querySelectorAll('#'+VIEWID[S.view]+' [data-fold]').forEach(sec=>{foldAt(sec,on);if(on)folds[sec.dataset.fold]=1;else delete folds[sec.dataset.fold]});
+ document.querySelectorAll('#'+VIEWID[S.view]+' [data-fold]').forEach(sec=>{foldAt(sec,on);folds[sec.dataset.fold]=on?1:0});
  saveFolds();say(on?'Sections folded. Tap a heading to open one.':'All sections open.');
+}
+$('advb').onclick=()=>{adv=!adv;try{localStorage.setItem('dubraut-adv',adv?'1':'0')}catch{}render()};
+document.querySelectorAll('.kbh').forEach(b=>b.onclick=()=>{kbmin=!kbmin;try{localStorage.setItem('dubraut-kbmin',kbmin?'1':'0')}catch{}render()});
+const HELP={
+ d:'Tap a track pad to hear it, then tap steps to add or remove hits. Computer keys: Q W E R, A S D F, Z X C V play the 12 tracks. Space plays or stops, 1 to 4 pick patterns.',
+ a:'Tap a step, then pick its note under the grid. Computer keys A to ; play notes, Z and X change octave, Shift accents.',
+ p:'Tap a step, then up to four keys to build a chord. Computer keys A to ; play notes, Z and X change octave.',
+ f:'Mono synth: with the arp off a step plays its lowest note. Turn the arp on to run through a chord. Computer keys A to ; play notes.',
+ m:'M mutes a channel, S solos it. Tap a channel name to fold it.',
+ s:'Each bar is 16 steps. Tap a section letter to change it. Clear pattern and Clear song both have Undo.',
+ x:'MIDI, exports, audio check and backup live here. MIDI learn: turn it on, tap a knob, then move a knob on your controller.'
+};
+let helpOn=false;
+$('helpb').onclick=()=>{helpOn=!helpOn;render()};
+function chrome(){
+ const press=(id,v)=>$(id).setAttribute('aria-pressed',!!v);
+ const v=S.view,syn='apf'.includes(v);
+ $('setup').hidden=v!='x';press('tabX',v=='x');
+ document.querySelector('main').classList.toggle('basic',!adv);
+ $('advb').hidden=!syn;press('advb',adv);
+ $('kbbar').hidden=!syn;$('kbbar').classList.toggle('min',kbmin);
+ for(const k of 'apf')$('kw_'+k).hidden=k!=v;
+ document.querySelectorAll('.kbh').forEach(b=>b.textContent=kbmin?'Show keys':'Hide keys');
+ $('help').hidden=!helpOn;$('help').textContent=HELP[v];press('helpb',helpOn);
 }
 $('foldall').onclick=()=>foldAll(true);$('openall').onclick=()=>foldAll(false);
 render();
@@ -2202,10 +2338,7 @@ render();
   if(s){upgrade(s);const old=s.poly;if(old&&old.wave){const d=Math.round(old.det*.3);Object.assign(old,{w1:old.wave,w2:old.wave,fi1:-d,fi2:d});delete old.wave;delete old.det}
    S={...S,...s,acid:{...S.acid,...s.acid},poly:{...S.poly,...s.poly}};for(let i=0;i<8;i++){const raw=await get('s'+i);if(raw){buf[i]=await AC.decodeAudioData(raw.slice(0));raws[i]=raw}else S.tr[i].name=NAMES[i]}}
  }catch{say('Saved data is unavailable, so changes may not be kept.')}
- if(S.view=='f')say('Mono synth: with the arp off a step plays its lowest note. Turn the arp on to run through a chord.');
- if(S.view=='a')say('Tap a step, then pick its note under the grid.');
- if(S.view=='p')say('Tap a step, then up to four keys to build a chord.');
- ready=true;render();
+    ready=true;render();
 })();
 </script>
 <script>
