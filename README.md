@@ -4,29 +4,35 @@ A drum machine and synth workstation that runs in the browser. One HTML file, no
 
 ## Run it
 
-Open `index.html` in Chrome, Edge or Firefox, or serve the folder (GitHub Pages works out of the box). Press **Play** or **Space**.
+Open `index.html` in Chrome, Edge or Firefox, or serve the folder (GitHub Pages works out of the box). Press the play/stop button (▶■) or **Space**.
 
 Everything is saved in your browser (IndexedDB), including loaded samples. Use **Song > Save backup** to keep a copy as a file.
 
 ## What's in it
 
-- **Motion sequencing:** with Rec armed, turn any acid, poly or mono knob while the pattern plays and the move is stored per step and replayed (red ring on knobs that have motion; Clear motion wipes the pattern's).
+- **Motion sequencing:** with Rec armed, turn any acid, poly, FM or wave knob while the pattern plays and the move is stored per step and replayed (red ring on knobs that have motion; Clear motion wipes the pattern's).
 - **Clear pattern / Clear song:** Song tab, under Copy/Paste. Clear pattern empties the current pattern (all drum hits including kick, acid/poly/mono notes, velocities, step lengths, motion). Clear song empties all four patterns and resets the song to one 4-bar section A. Both are undoable; sounds, samples and mixer are untouched.
-- **Layout:** eight tabs: Drums, Acid, Poly, Mono, Wave, Mix, Song (arrangement, copy, clear), Setup (MIDI, exports, audio check, backup). The synth tabs show the essentials; the Advanced button reveals oscillator 3, LFO 2, sample and hold, the mod matrix, delay and reverb (folded until you open them). One keyboard bar sits at the bottom of the screen for Acid, Poly, Mono and Wave, with a Hide keys button. The ? button shows tips for the current tab.
+- **Layout:** eight tabs: Drums, Acid, Poly, FM, Wave, Mix, Song (arrangement, copy, clear), Setup (MIDI, exports, audio check, backup). The synth tabs show the essentials; the Advanced button reveals LFO 2, sample and hold and the mod matrix (folded until you open them). One keyboard bar sits at the bottom of the screen for Acid, Poly, FM and Wave, with a Hide keys button. The ? button shows tips for the current tab.
+- **Audio buffer:** Setup tab. Stable (default on Android) uses bigger buffers so playback doesn't crackle on slower phones; Low latency makes keys respond faster. Switching reloads the page.
 - **MIDI controllers:** Setup tab, MIDI controller. Enable MIDI, pick an input and channel. Notes play the current instrument (drum pads on notes 36 to 47, or General MIDI drum notes), with velocity, and record when Rec is armed. MIDI learn maps any knob or slider to a CC (saved with the project). Start/Stop messages and program change 1 to 4 (patterns A to D) work too. Needs Chrome or Edge on Android or desktop, Web MIDI is not in iOS Safari.
-- **MIDI file export:** Setup tab. Export song or the current pattern as a type 1 .mid file with tracks for Drums (channel 10, General MIDI notes), Acid, Poly, Mono and Wave. Swing, flams, arps and velocities are included. Muted tracks are skipped.
+- **MIDI file export:** Setup tab. Export song or the current pattern as a type 1 .mid file with tracks for Drums (channel 10, General MIDI notes), Acid, Poly, FM and Wave. Swing, flams, arps and velocities are included. Muted tracks are skipped.
 - **Poly synth:** three oscillators (saw, square, triangle, sine), low, high and band pass filter, random LFO wave, and a matrix where each slot has a scale-by source and two destinations.
-- **Performance:** tap tempo, Rec button for finger drumming (hits snap to the nearest step), metronome click, on-screen keyboards for acid, poly and mono.
+- **Top bar:** play/stop (▶■), patterns A to D, tap tempo, record (⏺) for finger drumming (hits snap to the nearest step), metronome click, Clear motion, a live oscilloscope (turn it off in Setup) and the tabs. It stays at the top while you scroll; ▴ collapses it to just the play and pattern row, which still stays on top.
+- **Performance:** on-screen keyboards for acid, poly, FM and wave.
 - **Arpeggiators** on poly and mono (up, down, up/down, random, as played; 1-3 octaves; 1/8 to 1/32), for sequenced chords and held keys.
 - **Sample and hold** as a poly mod-matrix source.
 - **Flam** per step (with a per-track flam time) and **reverse** per sample track.
 - **12 drum tracks:** 8 sample tracks (load your own audio, edit start, length and pitch) and 4 synthesized drums (sub kick, snare, hat, zap).
-- **Acid synth:** 303-style monophonic line with accent, slide, per-step note length and velocity, and its own delay.
-- **Poly synth:** 4 voices, 2 tunable oscillators plus noise, 4-pole low-pass filter, filter envelope, 2 LFOs, 4-slot modulation matrix, delay and reverb.
-- **Mono synth** (Minimoog style): two oscillators plus a sub oscillator, noise, low, high and band pass 24 dB filter with its own envelope, drive, key tracking, glide, two LFOs (including a random wave), sample and hold and a 4-slot modulation matrix.
+- **Acid synth:** 303-style monophonic line with accent, slide, per-step note length and velocity.
+- **Poly synth:** 4 voices, 3 tunable oscillators plus noise, 4-pole low/high/band-pass filter, filter envelope, 2 LFOs, sample and hold, arp and a 4-slot modulation matrix.
+- **FM synth** (4-note poly): six sine operators and eight algorithms. Each operator has ratio, fine tune, level and its own attack, decay and sustain; an FM amount knob scales all modulation. Also a volume envelope, two LFOs, sample and hold, arp and a 4-slot matrix (FM amount and each operator's level are destinations). Saves from the old Mono synth keep their notes and start on the default FM sound.
 - **Wave synth** (wavetable, 4-note poly): two wavetable oscillators with Position knobs, a sub oscillator, noise, low, high and band pass filter with its own envelope, two LFOs (including random), sample and hold, arp and the 4-slot matrix (Position is a destination). It starts with a tiny 4-frame table (sine, triangle, saw, square), and a Built-in tables menu adds 12 generated ones: Pulse width, Saw to square, Filter sweep, Organ, Vocal, Glass, Bell, Hollow, Growl, Digital, Hard sync and Noisy. Load your own in the Wavetable section: any audio file becomes a table. Frame size defaults to Auto (2048, 1024, 512, 256 samples per frame), or use From drum sample. Tables are saved with the project and in backups; Reset returns to the built-in one. The smooth Position sweep uses an AudioWorklet; if the browser blocks it, the synth falls back to picking a frame per note.
 - **Sequencer:** 4 patterns (A to D), up to 64 steps per instrument with a separate length for each (polymeter), swing, per-step velocity.
-- **Mixer:** level, mute and solo per channel, plus delay (tempo-synced rate and feedback), reverb, distortion and chorus sends.
+- **Mute and solo:** on every synth page, under every drum pad, and per channel on Mix.
+- **LFOs:** every synth LFO can sync to tempo (4 bars down to 1/32, with dotted and triplet values) and retrigger at each note.
+- **Mixer:** level, mute and solo per channel, plus Space echo (SE), distortion and chorus sends.
+- **Sidechain duck:** Mix tab. On or off, Light or Heavy. Each kick (track 1 and the sub kick) dips everything else, effects included, then it swells back in time with the tempo for a pumping feel.
+- **Space echo:** a tape echo after the Roland RE-201 with a spring reverb. 12 modes pick which of three playback heads repeat (at 1×, 2× and 3× the repeat time) and whether the reverb is on. Repeat time syncs to tempo (1/16 gives the classic 1/16, 1/8, 3/16) or runs free with Repeat rate. Intensity sets the repeats and runs away past about 90; Echo and Reverb volume, Input (tape drive), Bass, Treble and Wow (tape wobble). The synths no longer have their own delay or reverb; saved projects move those amounts to the SE send.
 - **Song mode:** chain patterns into sections.
 - **Export:** WAV (zipped) for the song or a 4-bar pattern, and full project backup and restore.
 - Every knob resets to its default on double tap. Sections fold to declutter the screen.
@@ -38,7 +44,7 @@ Everything is saved in your browser (IndexedDB), including loaded samples. Use *
 | Space | Play / stop |
 | 1 to 4 | Select pattern |
 | Q W E R / A S D F / Z X C V | Hit the 12 drum tracks (Drums tab) |
-| A to ; | Play notes (Acid, Poly, Mono tabs) |
+| A to ; | Play notes (Acid, Poly, FM, Wave tabs) |
 | Z / X | Octave down / up (synth tabs) |
 | Shift | Accent (Acid) |
 
