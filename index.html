@@ -40,7 +40,7 @@ section{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--li
 #map{display:grid;gap:3px}
 #map div{display:grid;grid-template-columns:repeat(16,1fr);gap:2px}
 #map i{height:9px;background:var(--panel)}#map i.on{background:var(--hot)}#map i.now{outline:1px solid var(--play)}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.tabs button{padding:0 4px;line-height:1.15}
 .view{display:flex;flex-direction:column;gap:14px}
 #asteps button,#psteps button,#fsteps button,#wsteps button{min-height:54px;font-size:13px;line-height:1.25;color:var(--dim);white-space:pre-line;padding:2px}
 #asteps button.on,#psteps button.on,#fsteps button.on,#wsteps button.on{color:var(--fg);border-color:var(--hot);background:#4a4222}
@@ -120,7 +120,7 @@ main.basic .adv{display:none!important}
 @media (min-width:900px){
  main{max-width:1280px;display:grid;grid-template-columns:auto minmax(0,1fr) 220px;column-gap:24px;align-items:center}
  main>.top{grid-column:1/3;grid-row:1}main>.knobs.two{grid-column:3;grid-row:1}
- main>#topbar{grid-column:1/-1;grid-row:2}#topmore .tabs{grid-template-columns:repeat(8,minmax(0,1fr))}
+ main>#topbar{grid-column:1/-1;grid-row:2}#topmore .tabs{grid-template-columns:repeat(9,minmax(0,1fr))}
  #scope{grid-column:1/-1}#topbar:not(.min){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px}#topbar>#trow{grid-column:1}#topmore{grid-column:2;display:contents}#topmore .xport{grid-column:2;grid-row:1}#topmore .tabs{grid-column:1/-1}
  main>#help,main>#msg,main>.foldbar,main>.view,main>#kbbar{grid-column:1/-1;align-self:start;min-width:0}
  #drums:not([hidden]),#acid:not([hidden]),#poly:not([hidden]),#fm:not([hidden]),#wt:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:28px;align-items:start}
@@ -153,7 +153,7 @@ main.basic .adv{display:none!important}
 <canvas id="scope" width="900" height="80" aria-hidden="true"></canvas>
 <div id="topmore">
 <div class="xport"><button id="tap">Tap tempo</button><button id="rec" aria-pressed="false" aria-label="Record"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="currentColor"/></svg></button><button id="click" aria-pressed="false">Click</button><button id="mclear">Clear motion</button></div>
-<div class="tabs"><button id="tabD">Drums</button><button id="tabA">Acid</button><button id="tabP">Poly</button><button id="tabF">FM</button><button id="tabW">Wave</button><button id="tabM">Mix</button><button id="tabS">Song</button><button id="tabX">Setup</button></div>
+<div class="tabs"><button id="tabD">Drums</button><button id="tabA">Acid</button><button id="tabP">Poly</button><button id="tabF">FM</button><button id="tabW">Wave</button><button id="tabH">Tape hiss</button><button id="tabM">Mix</button><button id="tabS">Song</button><button id="tabX">Setup</button></div>
 </div>
 </div>
 <div id="help" hidden></div>
@@ -245,6 +245,11 @@ main.basic .adv{display:none!important}
 <div>Octave</div><div class="octs"><button id="wo0">0</button><button id="wo1">1</button><button id="wo2">2</button><button id="wo3">3</button><button id="wo4">4</button><button id="wo5">5</button><button id="wo6">6</button></div>
 <div class="row"><button id="whear">Hear step</button><button id="wrest">Clear step</button><button id="wclear">Clear all</button></div>
 </section>
+</div>
+<div class="view" id="hiss" hidden>
+<section><div>Tape hiss</div><div class="row"><button id="hon">Hiss: off</button><button id="hmute">Mute</button><button id="hsolo">Solo</button></div><div class="knobs three"><label>Volume<input type="range" id="h_vol" min="0" max="100"><output id="h_volO"></output></label><label>Pitch<input type="range" id="h_pitch" min="-24" max="24"><output id="h_pitchO"></output></label><label>Fine<input type="range" id="h_fine" min="-100" max="100"><output id="h_fineO"></output></label></div><div style="font-size:13px;color:var(--dim)">Runs while the song plays, on its own Mix channel, and ducks with the kick when Sidechain duck is on.</div></section>
+<section><div>LFO to pitch</div><div class="row"><button id="hlwsine">Sine</button><button id="hlwtriangle">Triangle</button><button id="hlwsquare">Square</button><button id="hlwsawtooth">Saw</button><button id="hlwrandom">Random</button></div><div class="row"><button id="hlsy">Sync to tempo</button></div><div class="knobs two"><label>Rate<input type="range" id="h_lr" min="0" max="100"><output id="h_lrO"></output></label><label>Depth<input type="range" id="h_ldep" min="0" max="100"><output id="h_ldepO"></output></label></div></section>
+<section><div>Envelope to pitch</div><div class="row"><button id="hetbeat">Every beat</button><button id="hetbar">Every bar</button><button id="hetbar2">2 bars</button><button id="hetbar4">4 bars</button></div><div class="knobs three"><label>Attack<input type="range" id="h_ea" min="0" max="100"><output id="h_eaO"></output></label><label>Decay<input type="range" id="h_ed" min="0" max="100"><output id="h_edO"></output></label><label>Amount<input type="range" id="h_eamt" min="-100" max="100"><output id="h_eamtO"></output></label></div></section>
 </div>
 <div class="view" id="mixer" hidden>
 <section><div>Master</div><div class="knobs one"><label>Level<input type="range" id="mx_master" min="0" max="100"><output id="mx_masterO"></output></label></div></section>
@@ -412,10 +417,12 @@ function arpList(notes,mode,oct){
 const arpPick=(list,mode,j)=>mode=='rnd'?list[Math.floor(Math.random()*list.length)]:list[j%list.length];
 const len=i=>S.lens[S.pat][i];
 S.song=[{p:0,bars:4}];S.songMode=false;S.sig=[4,4];S.smot={};
+function hissDefault(){return {on:false,mute:false,vol:50,pitch:0,fine:0,lw:'sine',lr:30,lsy:false,ldep:0,ea:0,ed:40,eamt:0,etrig:'bar'}}
+S.hiss=hissDefault();
 // mixer channels: drum tracks 0-7, acid 8, poly 9
-const CH=[...Array(16).keys()];
-const mixDefault=()=>({master:100,drive:50,crate:40,cdepth:50,se:Array(16).fill(0),sx:Array(16).fill(0),sc:Array(16).fill(0),solo:Array(16).fill(false),
- seMode:9,seSync:true,seDiv:1,seRate:50,seInt:40,seEcho:70,seRev:40,seIn:50,seBass:0,seTreb:0,seWow:30,duck:false,duckHeavy:false,hs:Array(16).fill(0)});
+const CH=[...Array(17).keys()];
+const mixDefault=()=>({master:100,drive:50,crate:40,cdepth:50,se:Array(17).fill(0),sx:Array(17).fill(0),sc:Array(17).fill(0),solo:Array(17).fill(false),
+ seMode:9,seSync:true,seDiv:1,seRate:50,seInt:40,seEcho:70,seRev:40,seIn:50,seBass:0,seTreb:0,seWow:30,duck:false,duckHeavy:false});
 // Space echo modes, as on the RE-201: which of the three playback heads are on, and whether the spring reverb is
 const SEMODES=[[1],[2],[3],[2,3],[1],[2],[3],[1,2],[2,3],[1,3],[1,2,3],[]].map((h,i)=>({h,rev:i>=4}));
 const seText=(m,i)=>'Mode '+(i+1)+': '+(m.h.length?'head'+(m.h.length>1?'s ':' ')+m.h.join(' + '):'reverb only')+(m.rev&&m.h.length?' + reverb':'');
@@ -427,7 +434,7 @@ function springIR(ctx){
  return b;
 }
 S.mix=mixDefault();
-const isMuted=i=>isDrum(i)?S.tr[trackOf(i)].mute:i==8?S.acid.mute:i==9?S.poly.mute:i==10?S.fm.mute:S.wt.mute;
+const isMuted=i=>isDrum(i)?S.tr[trackOf(i)].mute:i==8?S.acid.mute:i==9?S.poly.mute:i==10?S.fm.mute:i==16?S.hiss.mute:S.wt.mute;
 const audible=i=>!isMuted(i)&&(!S.mix.solo.some(x=>x)||S.mix.solo[i]);
 let db=null,ready=false,saveT;
 const say=t=>$('msg').textContent=t;
@@ -575,12 +582,6 @@ function duck(when){
 function duckReset(){duckG.gain.cancelScheduledValues(0);duckG.gain.setTargetAtTime(1,AC.currentTime,.02)}
 // level meter tap on the live output
 const scope=rt?AC.createAnalyser():null;if(scope){scope.fftSize=2048;scope.minDecibels=-90;scope.maxDecibels=-12;scope.smoothingTimeConstant=.7;both.connect(scope)}
-// tape hiss: one bright noise source, sent into each channel that asks for it (so channel level and mute apply); it only runs while playing
-const hissSrc=AC.createBufferSource(),hissHP=AC.createBiquadFilter(),hissLP=AC.createBiquadFilter(),hissGate=AC.createGain();
-{const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);let p=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;p=.97*p+.03*w;d[i]=w*.8+p*.6}hissSrc.buffer=b}
-hissSrc.loop=true;hissHP.type='highpass';hissHP.frequency.value=900;hissLP.type='lowpass';hissLP.frequency.value=11000;hissGate.gain.value=rt?0:1;
-hissSrc.connect(hissHP).connect(hissLP).connect(hissGate);hissSrc.start();
-function hissRun(on){hissGate.gain.setTargetAtTime(on?1:0,AC.currentTime,.05)}
 // synthesized drums: each hit builds its own short-lived oscillators and noise
 function drumSynth(i,when,vel){
  const t=S.tr[i],t0=when||AC.currentTime,k=2**(t.pitch/12),x=t.tone/100,y=t.snap/100,T=.04+(t.dec/100)**2*1.5;
@@ -762,6 +763,7 @@ function arp(kind,x,when,d){
   for(let j=0;j<n;j++)(kind=='p'?voice:kind=='w'?wvoice:fmVoice)(arpPick(list,p.am,j),when+j*sub,gate,x.vel);
 }
 function play(pp,pos,when,d,step){
+  hissEnv(when,step);
   const L=S.lens[pp];
   // muted (or soloed-out) parts aren't played at all, so they cost nothing
   S.pats[pp].forEach((row,i)=>{const at=pos%L[ch(i)];if(row[at]&&audible(ch(i)))hit(i,when,S.vel[pp][i][at],row[at]==2)});
@@ -968,7 +970,26 @@ dshp.curve=Float32Array.from({length:2048},(_,i)=>Math.tanh(3*(i/1023.5-1)));dsh
 dbus.connect(dpre).connect(dshp).connect(dtone).connect(dret).connect(duckG);
 // chorus send: two short delays swept by slow oscillators at slightly different speeds
 const cbus=gn(1),cho=[[.012,1],[.019,1.31]].map(([base,mul])=>{const d=AC.createDelay(.1),o=AC.createOscillator(),amt=g0(),ret=gn(.6);d.delayTime.value=base;o.connect(amt).connect(d.delayTime);o.start();cbus.connect(d).connect(ret).connect(duckG);return {o,amt,mul}});
-const sends=CH.map(i=>{const e=g0(),x=g0(),c=g0(),h=g0(),from=isDrum(i)?trk[trackOf(i)]:i==8?out:i==9?pbus:i==10?fbus:wbus;e.connect(seIn);x.connect(dbus);c.connect(cbus);return {e,x,c,h,hOn:false,from,on:{},t:{}}});
+// ---- Tape hiss: its own channel. A loop of noise shaped like tape hiss (bright, with a soft resonant hump), so changing its playback pitch moves the hump.
+// Pitch, an LFO and a beat- or bar-triggered envelope bend the pitch; it plays only while the transport runs and goes through the kick duck like everything else
+const hissSrc=AC.createBufferSource(),hbus=g0(),hgate=AC.createGain(),hlfo=makeLfo(),hlfoAmt=g0(),henv=cs(),henvAmt=g0();
+{const sr=AC.sampleRate,b=AC.createBuffer(1,sr*4,sr),d=b.getChannelData(0),th=2*Math.PI*4200/sr,r=.985;let y1=0,y2=0,x1=0,hp=0,pk=0;
+ for(let i=0;i<d.length;i++){const w=Math.random()*2-1;hp=.92*(hp+w-x1);x1=w;const y=2*r*Math.cos(th)*y1-r*r*y2+(1-r)*w*6;y2=y1;y1=y;d[i]=hp*.45+y;pk=Math.max(pk,Math.abs(d[i]))}
+ for(let i=0;i<d.length;i++)d[i]/=pk;hissSrc.buffer=b}
+hissSrc.loop=true;hgate.gain.value=rt?0:1;hissSrc.connect(hbus).connect(hgate).connect(duckG);hissSrc.start();
+hlfo.out.connect(hlfoAmt).connect(hissSrc.detune);henv.connect(henvAmt).connect(hissSrc.detune);henv.offset.value=0;
+function hissRun(on){hgate.gain.setTargetAtTime(on?1:0,AC.currentTime,.05)}
+function hissTone(now){
+ const h=S.hiss,set=(a,x)=>{if(now)a.value=x;else if(chg(a,x))a.setTargetAtTime(x,AC.currentTime,.03)};
+ set(hbus.gain,h.on&&audible(16)?(h.vol/100)**2*.5:0);set(hissSrc.detune,h.pitch*100+h.fine);
+ hlfo.set(h.lw,lfoRate(h,'lr','lsy'),set);set(hlfoAmt.gain,h.ldep/100*1200);set(henvAmt.gain,h.eamt/100*2400);
+}
+// the pitch envelope starts again every beat, bar, 2 bars or 4 bars
+function hissEnv(when,step){
+ const h=S.hiss;if(!h.on||!h.eamt)return;const n={beat:BEAT(),bar:BAR(),bar2:BAR()*2,bar4:BAR()*4}[h.etrig]||BAR();if(step%n)return;
+ const o=henv.offset,a=secs(h.ea,2),dd=secs(h.ed,4);o.cancelScheduledValues(when);o.setTargetAtTime(1,when,a/3);o.setTargetAtTime(0,when+a,dd/3);
+}
+const sends=CH.map(i=>{const e=g0(),x=g0(),c=g0(),from=isDrum(i)?trk[trackOf(i)]:i==8?out:i==9?pbus:i==10?fbus:i==16?hbus:wbus;e.connect(seIn);x.connect(dbus);c.connect(cbus);return {e,x,c,from,on:{},t:{}}});
 function mix(now){
  const m=S.mix,set=(p,v)=>{if(now)p.value=v;else if(chg(p,v))p.setTargetAtTime(v,AC.currentTime,.015)};
  trk.forEach((g,i)=>set(g.gain,audible(ch(i))?(S.tr[i].vol/100)**2:0));
@@ -976,10 +997,9 @@ function mix(now){
   if(amount>0){clearTimeout(x.t[k]);x.t[k]=0;if(!x.on[k]){x.from.connect(x[k]);x.on[k]=true}}
   else if(x.on[k]&&!x.t[k]){const off=()=>{x.t[k]=0;x.from.disconnect(x[k]);x.on[k]=false};if(now||!rt)off();else x.t[k]=setTimeout(off,200)}
  };
- sends.forEach((x,i)=>{for(const [k,arr] of [['e','se'],['x','sx'],['c','sc']]){plug(x,k,m[arr][i]);set(x[k].gain,(m[arr][i]/100)**2)}
-  const h=m.hs[i]>0;if(h!=x.hOn){h?hissGate.connect(x.h).connect(x.from):(hissGate.disconnect(x.h),x.h.disconnect());x.hOn=h}set(x.h.gain,(m.hs[i]/100)**2*.07)});
+ sends.forEach((x,i)=>{for(const [k,arr] of [['e','se'],['x','sx'],['c','sc']]){plug(x,k,m[arr][i]);set(x[k].gain,(m[arr][i]/100)**2)}});
  set(dpre.gain,1+(m.drive/100)**2*30);cho.forEach(c=>{set(c.o.frequency,(.05+(m.crate/100)**2*5)*c.mul);set(c.amt.gain,m.cdepth/100*.006)});
- set(vol.gain,(m.master/100)**2);
+ set(vol.gain,(m.master/100)**2);hissTone(now);
  if(!m.duck&&duckG.gain.value<.999&&!now)duckReset();
  // Space echo
  const M=SEMODES[m.seMode-1]||SEMODES[8],n=M.h.length,hg=n?.8/Math.sqrt(n):0,h1=seHead1(m),drive=.5+m.seIn/100*2.5;
@@ -1009,16 +1029,16 @@ const tone=memo(tone0,()=>sigOf(S.acid));
 const polyTone=memo(polyTone0,()=>sigOf(S.poly));
 const fmTone=memo(fmTone0,()=>sigOf(S.fm));
 const wtTone=memo(wtTone0,()=>sigOf(S.wt)+'v'+wt.ver+(wvs?1:0)+wmode);
-return {scope,hissRun,duckReset,fvs,both,keyDown,release,live,hit,tone,note,hush,voice,chord,hushPoly,polyTone,play,mix,fmVoice,fmTone,hushFM,wvoice,wtTone,hushWT,wtInit,wtSend,wmode:()=>wmode};
+return {hissTone,scope,hissRun,duckReset,fvs,both,keyDown,release,live,hit,tone,note,hush,voice,chord,hushPoly,polyTone,play,mix,fmVoice,fmTone,hushFM,wvoice,wtTone,hushWT,wtInit,wtSend,wmode:()=>wmode};
 }
-const {scope,hissRun,duckReset,fvs,both,keyDown,release,live,hit,tone,note,hush,voice,chord,hushPoly,polyTone,play,mix,fmVoice,fmTone,hushFM,wvoice,wtTone,hushWT,wtInit,wtSend,wmode}=engine(AC);
+const {hissTone,scope,hissRun,duckReset,fvs,both,keyDown,release,live,hit,tone,note,hush,voice,chord,hushPoly,polyTone,play,mix,fmVoice,fmTone,hushFM,wvoice,wtTone,hushWT,wtInit,wtSend,wmode}=engine(AC);
 let timer=null,next=0,step=0,queue=[],shown=-1;
 let grid=null,rec=false,clickOn=false,arpTimer=null;const held={p:[],f:[],w:[]};
 let si=0,secStart=0,secBase=0,lastPat=-1,at=null;
 // motion sequencing: while recording, knob moves are stored against the step you hear and replayed with the pattern
 let touching=null,motionPlay=false,holdRender=false,dirtyRender=false;const motionTimers=new Set();
-const chanOf=id=>id[0]=='k'?8:id[0]=='p'?9:id[0]=='w'?15:10;
-const motionOk=id=>/^(k|p|f|w)_/.test(id)&&!['p_len','p_vel','f_len','f_vel','w_len','w_vel'].includes(id);
+const chanOf=id=>id[0]=='k'?8:id[0]=='p'?9:id[0]=='w'?15:id[0]=='h'?0:10;
+const motionOk=id=>/^(k|p|f|w|h)_/.test(id)&&!['p_len','p_vel','f_len','f_vel','w_len','w_vel'].includes(id);
 let motionIds=null;
 document.addEventListener('input',e=>{
  const el=e.target;if(!rec||!timer||motionPlay||el.type!='range'||!motionOk(el.id))return;
@@ -1205,6 +1225,7 @@ function render(){
  renderWT();
  renderSample();
  renderMix();
+ renderHiss();
  renderShared();
  chrome();
  const t=S.tr[S.sel];
@@ -1502,24 +1523,23 @@ function renderSample(){
  $('span').textContent='Plays '+(a*b.duration).toFixed(2)+'s to '+(z*b.duration).toFixed(2)+'s of '+b.duration.toFixed(2)+'s';
 }
 // mixer strips
-const chName=i=>isDrum(i)?S.tr[trackOf(i)].name:i==15?'Wave':['Acid','Poly','FM'][i-8];
-const synthOf=i=>i==15?S.wt:[S.acid,S.poly,S.fm][i-8];
+const chName=i=>isDrum(i)?S.tr[trackOf(i)].name:i==15?'Wave':i==16?'Tape hiss':['Acid','Poly','FM'][i-8];
+const synthOf=i=>i==15?S.wt:i==16?S.hiss:[S.acid,S.poly,S.fm][i-8];
 const channel=i=>isDrum(i)?S.tr[trackOf(i)]:synthOf(i);
 const getLevel=i=>channel(i).vol;
 function setLevel(i,v){channel(i).vol=v}
 function setMute(i,v){channel(i).mute=v}
 // show all twelve drum tracks first, then the three synths
-for(const i of [...CH.filter(isDrum),8,9,10,15]){
+for(const i of [...CH.filter(isDrum),8,9,10,15,16]){
  const r=document.createElement('div');r.className='strip';r.dataset.ch=i;
  const knob=(k,n)=>`<label>${n}<input type="range" id="mx_${k}${i}" min="0" max="100"><output id="mx_${k}${i}O"></output></label>`;
- r.innerHTML=`<div class="who"><button class="sfold" aria-expanded="true" aria-label="Fold channel"><span></span><i aria-hidden="true">\u25be</i></button><div class="row"><button id="mm${i}">M</button><button id="mso${i}">S</button></div></div><div class="knobs five">${knob('l','Level')}${knob('e','SE')}${knob('x','Dist')}${knob('c','Chorus')}${knob('h','Hiss')}</div>`;
+ r.innerHTML=`<div class="who"><button class="sfold" aria-expanded="true" aria-label="Fold channel"><span></span><i aria-hidden="true">\u25be</i></button><div class="row"><button id="mm${i}">M</button><button id="mso${i}">S</button></div></div><div class="knobs">${knob('l','Level')}${knob('e','SE')}${knob('x','Dist')}${knob('c','Chorus')}</div>`;
  $('strips').append(r);
  $('mm'+i).setAttribute('aria-label','Mute channel '+(i+1));$('mso'+i).setAttribute('aria-label','Solo channel '+(i+1));
  $('mm'+i).onclick=()=>{setMute(i,!isMuted(i));render()};
  $('mso'+i).onclick=()=>{S.mix.solo[i]=!S.mix.solo[i];render()};
  $('mx_l'+i).oninput=e=>{setLevel(i,+e.target.value);render()};
  $('mx_e'+i).oninput=e=>{S.mix.se[i]=+e.target.value;render()};
- $('mx_h'+i).oninput=e=>{S.mix.hs[i]=+e.target.value;render()};
  $('mx_x'+i).oninput=e=>{S.mix.sx[i]=+e.target.value;render()};
  $('mx_c'+i).oninput=e=>{S.mix.sc[i]=+e.target.value;render()};
 }
@@ -1529,7 +1549,7 @@ function renderMix(){
  const press=(id,v)=>$(id).setAttribute('aria-pressed',!!v),show=(id,v)=>{$(id).value=v;$(id+'O').textContent=v};
  $('mixer').hidden=S.view!='m';press('tabM',S.view=='m');
  if(S.view!='m'){mix();return}
- [...$('strips').children].forEach(r=>{const i=+r.dataset.ch;r.querySelector('span').textContent=chName(i);press('mm'+i,isMuted(i));press('mso'+i,S.mix.solo[i]);show('mx_l'+i,getLevel(i));show('mx_e'+i,S.mix.se[i]);show('mx_h'+i,S.mix.hs[i]);show('mx_x'+i,S.mix.sx[i]);show('mx_c'+i,S.mix.sc[i])});
+ [...$('strips').children].forEach(r=>{const i=+r.dataset.ch;r.querySelector('span').textContent=chName(i);press('mm'+i,isMuted(i));press('mso'+i,S.mix.solo[i]);show('mx_l'+i,getLevel(i));show('mx_e'+i,S.mix.se[i]);show('mx_x'+i,S.mix.sx[i]);show('mx_c'+i,S.mix.sc[i])});
  for(const k of MX)show('mx_'+k,S.mix[k]);
  {const m=S.mix,sync=m.seSync!==false,M=SEMODES[m.seMode-1]||SEMODES[8],h1=seHead1(m);
   $('semode').value=m.seMode;press('sesync',sync);$('sediv').value=String(DDIVS.find(([v])=>Math.abs(v-m.seDiv)<1e-6)?.[0]??1);$('sediv').disabled=!sync;$('seratebox').hidden=sync;
@@ -1702,7 +1722,8 @@ function upgrade(v){
  if(v.mix)for(const k of ['sd','sr','fb','dv','dsy','dms'])delete v.mix[k];
  if(v.acid)for(const k of ['dv','dsy','dms','fb','dmix'])delete v.acid[k];
  if(v.poly)for(const k of ['div','fb','dmix','size','rmix','dsy','dms'])delete v.poly[k];
- if(v.mix){v.mix={...mixDefault(),...v.mix};for(const k of ['se','sx','sc','hs'])v.mix[k]=pad(v.mix[k],16,0);v.mix.solo=pad(v.mix.solo,16,false)}
+ if(v.mix){delete v.mix.hs;v.mix={...mixDefault(),...v.mix};for(const k of ['se','sx','sc'])v.mix[k]=pad(v.mix[k],17,0);v.mix.solo=pad(v.mix.solo,17,false)}
+ v.hiss={...hissDefault(),...(v.hiss&&typeof v.hiss=='object'?v.hiss:{})};
  // saves from the old FM synth keep their notes, mute and arp, and start on the default mono sound
  // saves from the earlier FM and Mono synths keep their notes, mute and arp, and start on the default FM sound
  if(v.fm&&!('fma' in v.fm)){const k={};for(const n of ['pats','mute','ao','am','ar','ac','ag'])if(v.fm[n]!==undefined)k[n]=v.fm[n];v.fm=k}
@@ -1724,7 +1745,8 @@ function clean(v){
  o.mot=[0,1,2,3].map(p=>{const m=v.mot?.[p],r={};if(m&&typeof m=='object')for(const id in m){const el=$(id);if(!motionOk(id)||!el||el.type!='range'||!m[id]||typeof m[id]!='object')continue;const lane={};for(const k in m[id]){const i=+k,x=+m[id][k];if(Number.isInteger(i)&&i>=0&&i<STEPS&&Number.isFinite(x))lane[i]=int(x,+el.min,+el.max)}if(Object.keys(lane).length)r[id]=lane}return r});
  for(const [part,pre] of [['acid','k_'],['poly','p_'],['fm','f_'],['wt','w_']])for(const k in o[part])if(k!='pats'&&$(pre+k)&&k!='len')range(o[part],k,pre+k);
  for(const k of ['master','drive','crate','cdepth','seRate','seInt','seEcho','seRev','seIn','seWow'])o.mix[k]=int(o.mix[k],0,100);for(const k of ['seBass','seTreb'])o.mix[k]=int(o.mix[k],-10,10);o.mix.seMode=int(o.mix.seMode,1,12);if(!ddivOk(o.mix.seDiv))o.mix.seDiv=1;
- for(const k of ['se','sx','sc','hs'])o.mix[k]=o.mix[k].map(n=>int(n,0,100));
+ for(const k of ['se','sx','sc'])o.mix[k]=o.mix[k].map(n=>int(n,0,100));
+ for(const k of ['vol','lr','ldep','ea','ed'])o.hiss[k]=int(o.hiss[k],0,100);o.hiss.pitch=int(o.hiss.pitch,-24,24);o.hiss.fine=int(o.hiss.fine,-100,100);o.hiss.eamt=int(o.hiss.eamt,-100,100);if(!LW.includes(o.hiss.lw))o.hiss.lw='sine';if(!['beat','bar','bar2','bar4'].includes(o.hiss.etrig))o.hiss.etrig='bar';
  synthDrums().forEach((d,i)=>{const t=o.tr[8+i];t.kind=d.kind;for(const k of ['dec','tone','snap'])t[k]=int(t[k],0,100)});
  o.fm.algo=int(o.fm.algo,1,FALG.length);for(const k of ['lw','lw2'])if(!LW.includes(o.fm[k]))o.fm[k]='sine';
  for(const n of [1,2,3,4])for(const [k,list] of [['ms'+n,FSRC],['mx'+n,FSCL],['md'+n,FDST],['me'+n,FDST]])if(!list.some(x=>x[0]==o.fm[k]))o.fm[k]=fmDefault()[k];
@@ -2149,6 +2171,7 @@ const HELP={
  a:'Tap a step, then pick its note under the grid. Computer keys A to ; play notes, Z and X change octave, Shift accents.',
  p:'Tap a step, then up to four keys to build a chord. Computer keys A to ; play notes, Z and X change octave.',
  f:'FM synth: six sine operators. Heard operators make the sound; FM operators bend another one\'s pitch to add overtones. Pick an algorithm, then set each operator\'s ratio and level. FM amount scales all of it. Computer keys A to ; play notes.',
+ h:'Tape hiss: turn it on, then set its pitch. Depth sends the LFO to the pitch; Amount sends the envelope, which starts again every beat or every few bars. Its level, sends and mute are also on the Mix tab.',
  w:'Load a wavetable: a WAV of several 2048-sample cycles in a row (or any sample). Position picks the frame. Point an LFO or envelope at Position in the matrix to sweep through the table. Computer keys A to ; play notes.',
  m:'M mutes a channel, S solos it. SE on a channel sends it to the Space echo, a tape echo with three heads and a spring reverb: the mode picks which heads repeat and whether the reverb is on, Intensity sets how many repeats (past about 90 it runs away), Input drives the tape.',
  s:'Each bar is 16 steps. Tap a section letter to change it. Clear pattern and Clear song both have Undo.',
@@ -2325,6 +2348,23 @@ addEventListener('keydown',e=>{
  if(act){e.preventDefault();e.stopImmediatePropagation();$(act).click()}
  else if(c!='Space')e.stopImmediatePropagation();
 },true);
+// ---- Tape hiss page
+$('tabH').onclick=()=>{S.view='h';render()};
+$('hon').onclick=()=>{S.hiss.on=!S.hiss.on;render()};$('hmute').onclick=()=>{S.hiss.mute=!S.hiss.mute;render()};$('hsolo').onclick=()=>{S.mix.solo[16]=!S.mix.solo[16];render()};
+for(const w of LW)$('hlw'+w).onclick=()=>{S.hiss.lw=w;render()};
+$('hlsy').onclick=()=>{S.hiss.lsy=!S.hiss.lsy;render()};
+for(const t of ['beat','bar','bar2','bar4'])$('het'+t).onclick=()=>{S.hiss.etrig=t;render()};
+const HK=['vol','pitch','fine','lr','ldep','ea','ed','eamt'];
+for(const k of HK)$('h_'+k).oninput=e=>{S.hiss[k]=+e.target.value;render()};
+function renderHiss(){
+ const h=S.hiss,press=(id,v)=>$(id).setAttribute('aria-pressed',!!v);
+ $('hiss').hidden=S.view!='h';press('tabH',S.view=='h');if(S.view!='h')return;
+ press('hon',h.on);$('hon').textContent='Hiss: '+(h.on?'on':'off');press('hmute',h.mute);press('hsolo',S.mix.solo[16]);
+ for(const w of LW)press('hlw'+w,h.lw==w);press('hlsy',h.lsy);for(const t of ['beat','bar','bar2','bar4'])press('het'+t,h.etrig==t);
+ for(const k of HK){$('h_'+k).value=h[k];$('h_'+k+'O').textContent=h[k]}
+ $('h_pitchO').textContent=(h.pitch>0?'+':'')+h.pitch+' st';$('h_fineO').textContent=(h.fine>0?'+':'')+h.fine+' ct';$('h_lrO').textContent=lfoText(h,'lr','lsy');
+ $('h_ldepO').textContent=(h.ldep/100*12).toFixed(1)+' st';$('h_eamtO').textContent=(h.eamt>0?'+':'')+(h.eamt/100*24).toFixed(1)+' st';
+}
 // sidechain duck controls
 $('duckon').onclick=()=>{S.mix.duck=!S.mix.duck;render()};$('duckl').onclick=()=>{S.mix.duckHeavy=false;render()};$('duckh').onclick=()=>{S.mix.duckHeavy=true;render()};
 // oscilloscope: the output waveform, steadied on a rising zero crossing; drawn only while playing
