@@ -79,6 +79,9 @@ select{font:600 14px var(--font);color:var(--fg);background:var(--panel);border:
 .slot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 76px;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:8px}
 .slot .sel{display:contents}.slot .w2{grid-column:span 2}.kn.mot .dial{outline:2px solid #d94040;outline-offset:2px}.xport{flex-wrap:wrap}.xport button{min-width:76px}
 #msg{font-size:13px;color:var(--dim);min-height:18px;margin:0}
+#savebox{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--panel,#262b31);border-top:1px solid var(--line);padding:12px max(16px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:10px;box-shadow:0 -6px 18px rgba(0,0,0,.35)}
+#savebox[hidden]{display:none}#savetxt{font-size:15px}#saverow>*{flex:1}
+a.btn{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:8px;background:var(--play);color:#1d2126;font-weight:600;text-decoration:none}a.btn[hidden]{display:none}
 .foldbar{display:flex;gap:8px}.foldbar button{flex:1;min-height:34px;font-size:12px}
 .fold{display:flex;justify-content:space-between;align-items:center;min-height:34px;padding:0 6px;background:none;border:0;border-radius:4px;color:var(--dim);font:600 12px var(--font);letter-spacing:.08em;text-transform:uppercase;text-align:left}
 .fold span{transition:transform .15s;display:inline-block}
@@ -158,6 +161,7 @@ main.basic .adv{display:none!important}
 </div>
 <div id="help" hidden></div>
 <p id="msg" role="status"></p>
+<div id="savebox" hidden role="status"><div id="savetxt"></div><div class="row" id="saverow"><a id="savedl" class="btn" hidden>Download</a><button id="saveshare" hidden>Share</button><button id="saveclose">Close</button></div></div>
 <div class="foldbar"><button id="foldall">Collapse all</button><button id="openall">Expand all</button><button id="advb" aria-pressed="false" hidden>Advanced</button></div>
 <div class="view" id="drums">
 <div class="grid" id="tracks"></div>
@@ -272,6 +276,7 @@ main.basic .adv{display:none!important}
 <section><div>Audio buffer</div><div class="row"><button id="lat0">Low latency</button><button id="lat1">Stable</button></div><div id="latmsg" style="font-size:13px;color:var(--dim);min-height:18px"></div></section>
 <section><div>Audio check</div><div class="row"><button id="achk">Check audio</button><button id="arestart">Restart audio</button></div></section>
 <section><div>Project backup (includes your samples)</div><div class="row"><button id="bsave" class="saver">Save backup</button><button id="bload">Restore backup</button></div><input type="file" id="bfile" accept=".json,application/json" hidden></section>
+<p id="appver" style="font-size:13px;color:var(--dim);margin:8px 0 0">Version 2026-12-19b · save sheet for exports</p>
 </div>
 <div id="kbbar" hidden>
 <div class="kw" id="kw_w" hidden><div class="row"><button id="kdn_w">−</button><span class="koct" id="koct_w"></span><button id="kup_w">+</button><button class="kbh">Hide keys</button></div><div class="kbd" id="kb_w"></div></div>
@@ -1644,12 +1649,28 @@ $('arestart').onclick=async()=>{say('Restarting audio...');stop();try{await put(
 let dl=null,busy=false;
 const savers=on=>document.querySelectorAll('.saver').forEach(b=>b.disabled=!on);
 savers(false);
-(window.claude?.use?window.claude.use('downloads'):Promise.resolve({save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data])),l=document.createElement('a');l.href=u;l.download=filename;l.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}})).then(d=>{dl=d;savers(!!d)});
-async function offer(filename,data){
- try{await dl.save({filename,data});say('Saved '+filename+'.')}
- catch(e){say(e.code=='declined'?'Save cancelled.':e.code=='host_unavailable'?"This app can't save files. Open the page in Chrome.":"Couldn't save the file ("+e.code+').')}
+// outside Claude (the installed app or a browser tab) the finished file goes in the save sheet: you tap Download, or Share to send it to Files, Drive or another app
+let saveUrl='';
+function sheet(text,file){
+ $('savebox').hidden=false;$('savetxt').textContent=text;$('savedl').hidden=!file;$('saveshare').hidden=true;
+ if(saveUrl){URL.revokeObjectURL(saveUrl);saveUrl=''}
+ if(!file)return;
+ saveUrl=URL.createObjectURL(file);$('savedl').href=saveUrl;$('savedl').download=file.name;
+ try{if(navigator.canShare?.({files:[file]})){$('saveshare').hidden=false;$('saveshare').onclick=()=>navigator.share({files:[file],title:file.name}).catch(()=>{})}}catch{}
 }
-async function job(fn){if(busy)return;busy=true;savers(false);try{await fn()}catch(e){say(e.message||'Something went wrong. Try again.')}busy=false;savers(!!dl)}
+$('saveclose').onclick=()=>{$('savebox').hidden=true};
+$('savedl').addEventListener('click',()=>setTimeout(()=>{$('savetxt').textContent='Downloading '+$('savedl').download+'. It goes to your Downloads folder.'},50));
+const fileSaver={browser:true,save:async({filename,data})=>{
+ const type=filename.endsWith('.zip')?'application/zip':filename.endsWith('.mid')?'audio/midi':filename.endsWith('.json')?'application/json':'application/octet-stream';
+ const f=new File([data instanceof Blob?data:new Blob([data])],filename,{type});
+ sheet(filename+' is ready ('+(f.size/1048576).toFixed(1)+' MB).',f);
+}};
+(window.claude?.use?window.claude.use('downloads'):Promise.resolve(null)).then(d=>{dl=d||fileSaver;savers(true)});
+async function offer(filename,data){
+ try{await dl.save({filename,data});if(!dl.browser){say('Saved '+filename+'.');$('savebox').hidden=true}}
+ catch(e){const t=e.code=='declined'?'Save cancelled.':e.code=='host_unavailable'?"This app can't save files. Open the page in Chrome.":"Couldn't save the file ("+(e.code||e.message)+').';say(t);if(!$('savebox').hidden)sheet(t)}
+}
+async function job(fn){if(busy)return;busy=true;savers(false);try{await fn()}catch(e){const t=e.message||'Something went wrong. Try again.';say(t);if(!$('savebox').hidden)sheet(t)}busy=false;savers(!!dl)}
 async function bounce(sections){
  const d=60/S.bpm/4,steps=sections.reduce((n,x)=>n+x.bars*BAR(),0),lead=.3,sr=AC.sampleRate;
  if(!steps)throw Error('The song is empty.');
@@ -1680,7 +1701,7 @@ function zip(name,data){
  const end=rec(22,[[4,0x06054b50],[2,0],[2,0],[2,1],[2,1],[4,46+nm.length],[4,30+nm.length+data.length],[2,0]]);
  return new Blob([local,nm,data,central,nm,end]);
 }
-function exportAudio(name,sections){job(async()=>{say('Rendering audio. This can take a moment.');const w=await bounce(sections);await offer(name+'.zip',zip(name+'.wav',w))})}
+function exportAudio(name,sections){job(async()=>{say('Rendering audio. This can take a moment.');sheet('Rendering '+name+'.wav… a long song can take a minute.');await new Promise(r=>setTimeout(r,30));const w=await bounce(sections);await offer(name+'.zip',zip(name+'.wav',w))})}
 $('xsong').onclick=()=>exportAudio('dubraut-song',copyOf(S.song));
 $('xpat').onclick=()=>exportAudio('dubraut-pattern-'+'ABCD'[S.pat],[{p:S.pat,bars:4}]);
 const b64=raw=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]||'');r.onerror=()=>no(r.error);r.readAsDataURL(new Blob([raw]))});
@@ -2032,7 +2053,7 @@ function midiFile(sections){
 }
 function exportMidi(name,sections){job(async()=>{
  const data=midiFile(sections);
- try{await dl.save({filename:name+'.mid',data});say('Saved '+name+'.mid.')}
+ try{await dl.save({filename:name+'.mid',data});if(!dl.browser)say('Saved '+name+'.mid.')}
  catch(e){
   if(e.code=='declined'){say('Save cancelled.');return}
   try{await dl.save({filename:name+'-midi.zip',data:zip(name+'.mid',data)});say('Saved '+name+'-midi.zip. Unzip it to get the .mid file.')}
