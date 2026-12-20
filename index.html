@@ -13,7 +13,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dubräut">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* phone-first: transport, 8 track pads, 16 big steps (4x4), sound controls, full pattern map */
@@ -75,6 +74,8 @@ button:disabled{opacity:.4;cursor:default}
 .knobs.five{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
 .strip{display:flex;flex-direction:column;align-items:stretch}.who{flex-direction:row;align-items:center;justify-content:space-between}.who .row button{min-width:52px}
 .six{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+select[id^=pl_]{flex:2 1 0}
+input.pname{font:600 14px var(--font);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:44px;flex:2 1 0;min-width:0;padding:0 8px}
 select{font:600 14px var(--font);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:44px;width:100%;min-width:0;padding:0 6px}
 .slot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 76px;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:8px}
 .slot .sel{display:contents}.slot .w2{grid-column:span 2}.kn.mot .dial{outline:2px solid #d94040;outline-offset:2px}.xport{flex-wrap:wrap}.xport button{min-width:76px}
@@ -232,11 +233,11 @@ main.basic .adv{display:none!important}
 </div>
 <div class="view" id="wt" hidden>
 <section><div>Wave synth</div><div class="row"><button id="wmute">Mute</button><button id="wsolo">Solo</button><button id="winit">Reset sound</button></div><div class="knobs one"><label>Volume<input type="range" id="w_vol" min="0" max="100"><output id="w_volO"></output></label></div></section>
-<section><div>Wavetable</div><div id="wtname"></div><canvas id="wtview" width="800" height="160" aria-label="Current wavetable frame"></canvas><select id="wtlib" aria-label="Built-in wavetables"><option value="">Built-in tables…</option><option>Pulse width</option><option>Saw to square</option><option>Filter sweep</option><option>Organ</option><option>Vocal</option><option>Glass</option><option>Bell</option><option>Hollow</option><option>Growl</option><option>Digital</option><option>Hard sync</option><option>Noisy</option></select><div class="row"><button id="wtload">Load wavetable</button><button id="wtsmp">From drum sample</button><button id="wtreset">Built in</button></div><select id="wtfs" aria-label="Samples per frame"><option value="0">Frame size: auto</option><option value="256">256 samples per frame</option><option value="512">512 samples per frame</option><option value="1024">1024 samples per frame</option><option value="2048">2048 samples per frame</option><option value="4096">4096 samples per frame</option></select><input type="file" id="wtfile" accept="audio/*" hidden><div id="wtmsg" style="font-size:13px;color:var(--dim);min-height:18px"></div></section>
-<section><div>Oscillator 1</div><div class="knobs"><label>Position<input type="range" id="w_p1" min="0" max="100"><output id="w_p1O"></output></label><label>Octave<input type="range" id="w_o1" min="-2" max="2"><output id="w_o1O"></output></label><label>Fine (cents)<input type="range" id="w_fi1" min="-50" max="50"><output id="w_fi1O"></output></label><label>Level<input type="range" id="w_l1" min="0" max="100"><output id="w_l1O"></output></label></div></section>
-<section><div>Oscillator 2</div><div class="knobs"><label>Position<input type="range" id="w_p2" min="0" max="100"><output id="w_p2O"></output></label><label>Octave<input type="range" id="w_o2" min="-2" max="2"><output id="w_o2O"></output></label><label>Detune (cents)<input type="range" id="w_fi2" min="-50" max="50"><output id="w_fi2O"></output></label><label>Level<input type="range" id="w_l2" min="0" max="100"><output id="w_l2O"></output></label></div></section>
+<section><div>Wavetable</div><div id="wtname"></div><canvas id="wtview" width="800" height="160" aria-label="Current wavetable frame"></canvas><select id="wtlib" aria-label="Built-in wavetables"><option value="">Built-in tables…</option><option>Pulse width</option><option>Saw to square</option><option>Filter sweep</option><option>Organ</option><option>Vocal</option><option>Glass</option><option>Bell</option><option>Hollow</option><option>Growl</option><option>Digital</option><option>Hard sync</option><option>Noisy</option><option>Wavefold</option><option>Formant</option></select><div class="row"><button id="wtload">Load wavetable</button><button id="wtsmp">From drum sample</button><button id="wtreset">Built in</button></div><select id="wtfs" aria-label="Samples per frame"><option value="0">Frame size: auto</option><option value="256">256 samples per frame</option><option value="512">512 samples per frame</option><option value="1024">1024 samples per frame</option><option value="2048">2048 samples per frame</option><option value="4096">4096 samples per frame</option></select><input type="file" id="wtfile" accept="audio/*" hidden><div id="wtmsg" style="font-size:13px;color:var(--dim);min-height:18px"></div><div id="wtsmooth" style="font-size:13px;color:var(--dim)"></div></section>
+<section><div>Oscillator 1</div><div class="knobs"><label>Position<input type="range" id="w_p1" min="0" max="100"><output id="w_p1O"></output></label><label>Octave<input type="range" id="w_o1" min="-2" max="2"><output id="w_o1O"></output></label><label>Fine (cents)<input type="range" id="w_fi1" min="-50" max="50"><output id="w_fi1O"></output></label><label>Level<input type="range" id="w_l1" min="0" max="100"><output id="w_l1O"></output></label></div><div class="knobs"><label>Unison voices<input type="range" id="w_u1" min="1" max="7"><output id="w_u1O"></output></label><label>Unison detune<input type="range" id="w_ud1" min="0" max="100"><output id="w_ud1O"></output></label><label>Unison blend<input type="range" id="w_ub1" min="0" max="100"><output id="w_ub1O"></output></label><label>Warp amount<input type="range" id="w_wa1" min="0" max="100"><output id="w_wa1O"></output></label></div><div class="row"><button id="wwm1none">Warp off</button><button id="wwm1sync">Sync</button><button id="wwm1bend">Bend</button><button id="wwm1mirror">Mirror</button><button id="wwm1fm">FM from osc 2</button></div></section>
+<section><div>Oscillator 2</div><div class="knobs"><label>Position<input type="range" id="w_p2" min="0" max="100"><output id="w_p2O"></output></label><label>Octave<input type="range" id="w_o2" min="-2" max="2"><output id="w_o2O"></output></label><label>Detune (cents)<input type="range" id="w_fi2" min="-50" max="50"><output id="w_fi2O"></output></label><label>Level<input type="range" id="w_l2" min="0" max="100"><output id="w_l2O"></output></label></div><div class="knobs"><label>Unison voices<input type="range" id="w_u2" min="1" max="7"><output id="w_u2O"></output></label><label>Unison detune<input type="range" id="w_ud2" min="0" max="100"><output id="w_ud2O"></output></label><label>Unison blend<input type="range" id="w_ub2" min="0" max="100"><output id="w_ub2O"></output></label><label>Warp amount<input type="range" id="w_wa2" min="0" max="100"><output id="w_wa2O"></output></label></div><div class="row"><button id="wwm2none">Warp off</button><button id="wwm2sync">Sync</button><button id="wwm2bend">Bend</button><button id="wwm2mirror">Mirror</button></div></section>
 <section><div>Sub and noise</div><div class="row"><button id="ww3sine">Sine</button><button id="ww3triangle">Triangle</button><button id="ww3square">Square</button></div><div class="row"><button id="wso1">1 octave down</button><button id="wso2">2 octaves down</button></div><div class="knobs two"><label>Sub level<input type="range" id="w_l3" min="0" max="100"><output id="w_l3O"></output></label><label>Noise<input type="range" id="w_noise" min="0" max="100"><output id="w_noiseO"></output></label></div></section>
-<section><div>Filter</div><div class="row"><button id="wmdlp">Low pass</button><button id="wmdhp">High pass</button><button id="wmdbp">Band pass</button></div><div class="knobs three"><label>Cutoff<input type="range" id="w_cut" min="0" max="100"><output id="w_cutO"></output></label><label>Reso<input type="range" id="w_res" min="0" max="100"><output id="w_resO"></output></label><label>Env amount<input type="range" id="w_fe" min="-100" max="100"><output id="w_feO"></output></label></div></section>
+<section><div>Filter</div><div class="row"><button id="wmdlp">Low pass</button><button id="wmdhp">High pass</button><button id="wmdbp">Band pass</button></div><div class="knobs"><label>Drive<input type="range" id="w_drv" min="0" max="100"><output id="w_drvO"></output></label><label>Cutoff<input type="range" id="w_cut" min="0" max="100"><output id="w_cutO"></output></label><label>Reso<input type="range" id="w_res" min="0" max="100"><output id="w_resO"></output></label><label>Env amount<input type="range" id="w_fe" min="-100" max="100"><output id="w_feO"></output></label></div></section>
 <section><div>Filter envelope</div><div id="wfadsr"></div></section>
 <section><div>Volume envelope (ADSR)</div><div id="wadsr"></div></section>
 <section><div>LFO 1</div><div class="row"><button id="wlwsine">Sine</button><button id="wlwtriangle">Triangle</button><button id="wlwsquare">Square</button><button id="wlwsawtooth">Saw</button><button id="wlwrandom">Random</button></div><div class="row"><button id="wlsy">Sync to tempo</button><button id="wlrt">Retrigger</button></div><div class="knobs one"><label>Rate<input type="range" id="w_lr" min="0" max="100"><output id="w_lrO"></output></label></div></section>
@@ -256,6 +257,7 @@ main.basic .adv{display:none!important}
 <section><div>Envelope to pitch</div><div class="row"><button id="hetbeat">Every beat</button><button id="hetbar">Every bar</button><button id="hetbar2">2 bars</button><button id="hetbar4">4 bars</button></div><div class="knobs three"><label>Attack<input type="range" id="h_ea" min="0" max="100"><output id="h_eaO"></output></label><label>Decay<input type="range" id="h_ed" min="0" max="100"><output id="h_edO"></output></label><label>Amount<input type="range" id="h_eamt" min="-100" max="100"><output id="h_eamtO"></output></label></div></section>
 </div>
 <div class="view" id="mixer" hidden>
+<section><div>All channels</div><div class="row"><button id="muteall">Mute all</button><button id="solooff">Solo all off</button></div></section>
 <section><div>Master</div><div class="knobs one"><label>Level<input type="range" id="mx_master" min="0" max="100"><output id="mx_masterO"></output></label></div></section>
 <section><div>Space echo</div><select id="semode" aria-label="Space echo mode"></select><div id="seheads" style="font-size:13px;color:var(--dim);min-height:18px"></div><div class="row"><button id="sesync">Sync to tempo</button><select id="sediv" aria-label="Repeat time of head 1"></select></div><div class="knobs one" id="seratebox" hidden><label>Repeat rate<input type="range" id="mx_seRate" min="0" max="100"><output id="mx_seRateO"></output></label></div><div class="knobs"><label>Intensity<input type="range" id="mx_seInt" min="0" max="100"><output id="mx_seIntO"></output></label><label>Echo vol<input type="range" id="mx_seEcho" min="0" max="100"><output id="mx_seEchoO"></output></label><label>Reverb vol<input type="range" id="mx_seRev" min="0" max="100"><output id="mx_seRevO"></output></label><label>Input<input type="range" id="mx_seIn" min="0" max="100"><output id="mx_seInO"></output></label><label>Bass<input type="range" id="mx_seBass" min="-10" max="10"><output id="mx_seBassO"></output></label><label>Treble<input type="range" id="mx_seTreb" min="-10" max="10"><output id="mx_seTrebO"></output></label><label>Wow<input type="range" id="mx_seWow" min="0" max="100"><output id="mx_seWowO"></output></label></div></section>
 <section><div>Sidechain duck</div><div class="row"><button id="duckon">Duck: off</button><button id="duckl">Light</button><button id="duckh">Heavy</button></div><div style="font-size:13px;color:var(--dim)">Each kick (track 1 and the sub kick) pushes everything else down, then it swells back.</div></section>
@@ -276,7 +278,7 @@ main.basic .adv{display:none!important}
 <section><div>Audio buffer</div><div class="row"><button id="lat0">Low latency</button><button id="lat1">Stable</button></div><div id="latmsg" style="font-size:13px;color:var(--dim);min-height:18px"></div></section>
 <section><div>Audio check</div><div class="row"><button id="achk">Check audio</button><button id="arestart">Restart audio</button></div></section>
 <section><div>Project backup (includes your samples)</div><div class="row"><button id="bsave" class="saver">Save backup</button><button id="bload">Restore backup</button></div><input type="file" id="bfile" accept=".json,application/json" hidden></section>
-<p id="appver" style="font-size:13px;color:var(--dim);margin:8px 0 0">Version 2026-12-19b · save sheet for exports</p>
+<p id="appver" style="font-size:13px;color:var(--dim);margin:8px 0 0">Version 2026-12-19c · patches, kits, fatter Wave</p>
 </div>
 <div id="kbbar" hidden>
 <div class="kw" id="kw_w" hidden><div class="row"><button id="kdn_w">−</button><span class="koct" id="koct_w"></span><button id="kup_w">+</button><button class="kbh">Hide keys</button></div><div class="kbd" id="kb_w"></div></div>
@@ -366,14 +368,15 @@ function fmDefault(){
 S.fm=fmDefault();
 // wavetable synth: two wavetable oscillators and a sub, noise, a multimode filter, matrix and arp; four voices
 function wtDefault(){
- const w={mute:false,vol:60,p1:35,o1:0,fi1:0,l1:100,p2:35,o2:0,fi2:9,l2:60,so:1,w3:'sine',l3:0,noise:0,
+ const w={mute:false,vol:60,p1:35,o1:0,fi1:0,l1:100,p2:35,o2:0,fi2:9,l2:60,u1:3,ud1:18,ub1:70,wm1:'none',wa1:0,u2:1,ud2:12,ub2:70,wm2:'none',wa2:0,drv:0,so:1,w3:'sine',l3:0,noise:0,
   fmode:'lp',cut:70,res:20,fe:25,fa:2,fd:40,fs:30,fr:25,a:4,d:40,s:80,r:25,
   lw:'sine',lr:30,lw2:'sine',lr2:40,lsy:false,lrt:false,lsy2:false,lrt2:false,shr:40,shs:0,ao:0,am:'up',ar:1,ac:1,ag:60,pats:[rests(),rests(),rests(),rests()]};
- for(const [n,src,dst,amt] of [[1,'lfo','pos',25],[2,'fenv','pos',0],[3,'env','cut',0],[4,'vel','vol',0]])Object.assign(w,{['ms'+n]:src,['md'+n]:dst,['ma'+n]:amt,['me'+n]:'none',['mb'+n]:0,['mx'+n]:'none'});
+ for(const [n,src,dst,amt] of [[1,'lfo','pos',60],[2,'fenv','pos',0],[3,'env','cut',0],[4,'vel','vol',0]])Object.assign(w,{['ms'+n]:src,['md'+n]:dst,['ma'+n]:amt,['me'+n]:'none',['mb'+n]:0,['mx'+n]:'none'});
  return w;
 }
 S.wt=wtDefault();
-const WDST=[['none','None'],['cut','Cutoff'],['pitch','Pitch'],['p2','Osc 2 pitch'],['pos','Position (both)'],['ps2','Osc 2 position'],['l1','Osc 1 level'],['l2','Osc 2 level'],['l3','Sub level'],['noise','Noise'],['vol','Volume']];
+const WMODES=['none','sync','bend','mirror','fm'];
+const WDST=[['none','None'],['cut','Cutoff'],['pitch','Pitch'],['p2','Osc 2 pitch'],['pos','Position (both)'],['ps2','Osc 2 position'],['wa1','Osc 1 warp'],['wa2','Osc 2 warp'],['l1','Osc 1 level'],['l2','Osc 2 level'],['l3','Sub level'],['noise','Noise'],['vol','Volume']];
 const MWAVES=['triangle','sawtooth','square','pulse','narrow'],SWAVES=['square','triangle','sine'];
 const MSRC=[['lfo','LFO 1'],['lfo2','LFO 2'],['env','Amp envelope'],['fenv','Filter envelope'],['vel','Velocity'],['key','Key'],['rnd','Random'],['sh','S&H']];
 const FSRC=[['lfo','LFO 1'],['lfo2','LFO 2'],['env','Amp envelope'],['vel','Velocity'],['key','Key'],['rnd','Random'],['sh','S&H']];
@@ -505,9 +508,11 @@ function wtBasic(){
 }
 
 const WTLIB={
- 'Pulse width':{F:8,h:(f,F,k)=>{const d=.5-.45*f/(F-1);return 2/(Math.PI*k)*Math.sin(Math.PI*k*d)}, ph:(f,F,k)=>{const d=.5-.45*f/(F-1);return Math.PI/2-Math.PI*k*d}},
- 'Saw to square':{F:8,h:(f,F,k)=>(k%2?1:1-f/(F-1))/k},
- 'Filter sweep':{F:8,h:(f,F,k)=>{const c=2+f/(F-1)*40;return Math.exp(-Math.pow(k/c,2))/k}},
+ 'Pulse width':{F:16,h:(f,F,k)=>{const d=.5-.47*f/(F-1);return 2/(Math.PI*k)*Math.sin(Math.PI*k*d)}, ph:(f,F,k)=>{const d=.5-.47*f/(F-1);return Math.PI/2-Math.PI*k*d}},
+ // sine, then saw, then square
+ 'Saw to square':{F:12,h:(f,F,k)=>{const m=f/(F-1);return k==1?1:m<.5?2*m/k:(k%2?1:2-2*m)/k}},
+ // a resonant low pass swept from the 1st harmonic to the 80th
+ 'Filter sweep':{F:16,h:(f,F,k)=>{const c=1+Math.pow(f/(F-1),1.6)*80;return (Math.exp(-Math.pow(k/c,2))+2.5*Math.exp(-Math.pow((k-c)/(1+c*.12),2)))/k}},
  'Organ':{F:8,h:(f,F,k)=>{const b={1:8,2:5,3:3,4:6,6:2,8:4}[k]||0,m=f/(F-1);return (b+(k>=4?m*6:0))/8*(k>8?0:1)}},
  'Vocal':{F:5,h:(f,F,k)=>{const V=[[800,1150],[400,1700],[300,2300],[500,900],[300,800]][f],f0=110,fr=k*f0;return (1/Math.pow(k,.8))*(Math.exp(-Math.pow((fr-V[0])/150,2))*1.5+Math.exp(-Math.pow((fr-V[1])/220,2))+.05)}},
  'Glass':{F:8,h:(f,F,k)=>{const m=f/(F-1);return k%2&&(k>=3+Math.round(m*8))&&k<=15+Math.round(m*16)?1/Math.sqrt(k):0}},
@@ -515,8 +520,12 @@ const WTLIB={
  'Hollow':{F:6,h:(f,F,k)=>{const m=f/(F-1);return k%2?1/k:Math.max(0,m-.2)/(k*1.5)}},
  'Growl':{F:8,h:(f,F,k)=>{const m=f/(F-1),r=Math.sin(k*12.9898+f*4.1)*.5+.5;return (1/Math.pow(k,.7))*(k%(2+(f%3))==0?1.6:.4+r*m)},ph:(f,F,k)=>Math.sin(k*3.7+f)*Math.PI*f/(F-1)},
  'Digital':{F:8,h:(f,F,k)=>{const m=f/(F-1);return k<=40?Math.pow(k,m*.6-.2)/(1+k*.1):0},ph:(f,F,k)=>(k*k*f*.37)%6.28},
- 'Hard sync':{F:8,fn:(f,F,t)=>{const r=1+f*.9,x=((t*r)/(2*Math.PI))%1;return x*2-1}},
- 'Noisy':{F:6,h:(f,F,k)=>{const m=f/(F-1);return (1-m)/k+m*(.3+.7*Math.abs(Math.sin(k*7.3)))/Math.sqrt(k)},ph:(f,F,k)=>(Math.sin(k*91.7)*43758.5)%6.28}
+ 'Hard sync':{F:16,fn:(f,F,t)=>{const r=1+f/(F-1)*7,x=((t*r)/(2*Math.PI))%1;return x*2-1}},
+ 'Noisy':{F:6,h:(f,F,k)=>{const m=f/(F-1);return (1-m)/k+m*(.3+.7*Math.abs(Math.sin(k*7.3)))/Math.sqrt(k)},ph:(f,F,k)=>(Math.sin(k*91.7)*43758.5)%6.28},
+ // a sine folded back on itself harder and harder
+ 'Wavefold':{F:16,fn:(f,F,t)=>Math.sin((1+f/(F-1)*9)*Math.sin(t))},
+ // a saw with one loud harmonic moving up from the 2nd to the 48th, like a talking filter
+ 'Formant':{F:16,h:(f,F,k)=>{const c=2+Math.pow(f/(F-1),1.3)*46;return (.35+4*Math.exp(-Math.pow((k-c)/(1+c*.08),2)))/k}}
 };
 function wtGen(name){
  const L=WTLIB[name],F=L.F,fr=new Float32Array(F*WTN);
@@ -531,33 +540,58 @@ function wtGen(name){
 }
 const WT_SRC=`
 const G={F:0,L:null};
+// one wavetable oscillator: up to 7 detuned unison voices, and a warp that bends the read position
+// warp modes: 0 none, 1 sync (reads the frame 1 to 8 times a cycle), 2 bend (squeezes the cycle toward its middle),
+// 3 mirror (blends in the frame played forward then backward), 4 FM (the read position follows the input, oscillator 2)
 class WTOsc extends AudioWorkletProcessor{
  static get parameterDescriptors(){return[
   {name:'freq',defaultValue:440,minValue:0,maxValue:24000,automationRate:'a-rate'},
   {name:'detune',defaultValue:0,minValue:-9600,maxValue:9600,automationRate:'a-rate'},
-  {name:'pos',defaultValue:0,minValue:-4,maxValue:4,automationRate:'a-rate'}]}
- constructor(){super();this.ph=Math.random();this.until=0;this.port.onmessage=e=>{const d=e.data;if(d.levels){G.F=d.F;G.L=d.levels;this.port.postMessage({ready:1})}if(d.until!==undefined)this.until=d.until}}
+  {name:'pos',defaultValue:0,minValue:-4,maxValue:4,automationRate:'a-rate'},
+  {name:'warp',defaultValue:0,minValue:-4,maxValue:4,automationRate:'a-rate'},
+  {name:'on',defaultValue:0,minValue:0,maxValue:1,automationRate:'k-rate'}]}
+ constructor(){super();this.cfg({n:1,det:0,blend:1,mode:0});
+  this.port.onmessage=e=>{const d=e.data;if(d.levels){G.F=d.F;G.L=d.levels;this.port.postMessage({ready:1})}if(d.cfg)this.cfg(d.cfg)}}
+ cfg(c){
+  const n=Math.max(1,Math.min(7,c.n|0)),old=this.ph;this.n=n;this.mode=c.mode|0;
+  if(!old||old.length!=n){this.ph=new Float64Array(n);for(let u=0;u<n;u++)this.ph[u]=old&&u<old.length?old[u]:Math.random()}
+  // voices spread evenly across the detune; the middle one (or two) at full level, the outer ones at Blend; total power kept the same
+  this.rat=new Float64Array(n);this.w=new Float64Array(n);let s2=0;
+  for(let u=0;u<n;u++){const x=n==1?0:u/(n-1)*2-1;this.rat[u]=Math.pow(2,x*(c.det||0)/1200);const w=n<=2||Math.abs(x)<=1/(n-1)+1e-9?1:c.blend;this.w[u]=w;s2+=w*w}
+  const g=1/Math.sqrt(s2||1);for(let u=0;u<n;u++)this.w[u]*=g;
+ }
  process(inputs,outputs,P){
   const out=outputs[0][0],n=out.length,L=G.L,F=G.F;
   // silent voices do no work
-  if(!L||!F||currentTime>this.until){out.fill(0);return true}
-  const fr=P.freq,de=P.detune,po=P.pos,sr=sampleRate,fk=fr.length==1,dk=de.length==1,pk=po.length==1;
-  // detune ratio worked out once per block unless it is being modulated
+  if(!L||!F||P.on[0]<.5){out.fill(0);return true}
+  const fr=P.freq,de=P.detune,po=P.pos,wp=P.warp,sr=sampleRate,fk=fr.length==1,dk=de.length==1,pk=po.length==1,wk=wp.length==1;
+  const inp=inputs[0]&&inputs[0][0],mode=this.mode,N=this.n,ph=this.ph,rat=this.rat,W=this.w;
   const dr0=de[0]?Math.pow(2,de[0]/1200):1,f0=fr[0]*dr0;
-  let k=0;const maxH=sr/2/Math.max(f0,1);while(k<7&&(1024>>k)>maxH)k++;
-  const lvl=k*F*2048,inc0=f0/sr;let ph=this.ph;
-  let b0=0,b1=0,fa=0;
+  // pick the band-limited copy from the highest pitch any voice and the warp can reach
+  const am0=wk?Math.min(1,Math.max(0,wp[0])):1,mult=mode==1?1+7*am0:mode==2?1+2*am0:mode==3?2:mode==4?1+3*am0:1;
+  let k=0;const maxH=sr/2/Math.max(f0*rat[N-1]*mult,1);while(k<7&&(1024>>k)>maxH)k++;
+  const lvl=k*F*2048;let b0=0,b1=0,fa=0;
   const frame=pp=>{const p=pp<0?0:pp>1?1:pp,fp=p*(F-1),i0=fp|0;fa=fp-i0;b0=lvl+i0*2048;b1=lvl+(i0+1<F?i0+1:i0)*2048};
+  const look=q=>{const x=q*2048,xi=(x|0)&2047,xf=x-(x|0),x2=(xi+1)&2047,s0=L[b0+xi]+(L[b0+x2]-L[b0+xi])*xf;return fa?s0+(L[b1+xi]+(L[b1+x2]-L[b1+xi])*xf-s0)*fa:s0};
   frame(po[0]);
   for(let i=0;i<n;i++){
-   ph+=fk&&dk?inc0:(fk?fr[0]:fr[i])*(dk?dr0:(de[i]?Math.pow(2,de[i]/1200):1))/sr;
-   if(ph>=1)ph-=Math.floor(ph);
+   const inc=(fk&&dk?f0:(fk?fr[0]:fr[i])*(dk?dr0:(de[i]?Math.pow(2,de[i]/1200):1)))/sr;
    if(!pk)frame(po[i]);
-   const x=ph*2048,xi=x|0,xf=x-xi,x2=(xi+1)&2047;
-   const s0=L[b0+xi]+(L[b0+x2]-L[b0+xi])*xf;
-   out[i]=fa?s0+(L[b1+xi]+(L[b1+x2]-L[b1+xi])*xf-s0)*fa:s0;
+   const a=wk?wp[0]:wp[i],am=a<0?0:a>1?1:a,e=1+6*am,sm=1+7*am,fm=mode==4&&inp?am*3*inp[i]:0;
+   let s=0;
+   for(let u=0;u<N;u++){
+    let p=ph[u]+inc*rat[u];if(p>=1)p-=Math.floor(p);ph[u]=p;
+    let y;
+    if(!mode||!am&&mode!=4)y=look(p);
+    else if(mode==1){const q=p*sm;y=look(q-Math.floor(q))}
+    else if(mode==2)y=look(p<.5?.5*Math.pow(2*p,e):1-.5*Math.pow(2-2*p,e));
+    else if(mode==3){const y0=look(p);y=y0+(look(p<.5?2*p:2-2*p)-y0)*am}
+    else{const q=p+fm;y=look(q-Math.floor(q))}
+    s+=y*W[u];
+   }
+   out[i]=s;
   }
-  this.ph=ph;return true;
+  return true;
  }
 }
 registerProcessor('wt-osc',WTOsc);`;
@@ -862,26 +896,60 @@ const wshb=AC.createBuffer(1,1024*128,AC.sampleRate),wshsrc=AC.createBufferSourc
 wshsrc.buffer=wshb;wshsrc.loop=true;wshlp.type='lowpass';wshlp.Q.value=-3;wshlp.frequency.value=8000;wshsrc.connect(wshlp);wshsrc.start();
 let wvs=null,wmode='',wready=null;
 const fwaves=new Map();
-// without AudioWorklet a note uses the frame nearest its position, set when the note starts
-function frameWave(i){
- const key=wt.ver+':'+i;if(fwaves.has(key))return fwaves.get(key);
- const re=new Float32Array(WTN),im=new Float32Array(WTN);re.set(wt.frames.subarray(i*WTN,(i+1)*WTN));fft(re,im,false);
+// without AudioWorklet a note uses the frame nearest its position, set when the note starts; a warp other than FM is baked into that frame
+function warpFrame(src,mode,am){
+ const out=new Float32Array(WTN),look=q=>{const x=(q-Math.floor(q))*WTN,i=x|0,t=x-i;return src[i%WTN]+(src[(i+1)%WTN]-src[i%WTN])*t};
+ const e=1+6*am,sm=1+7*am;
+ for(let n=0;n<WTN;n++){const p=n/WTN;
+  out[n]=mode=='sync'?look(p*sm):mode=='bend'?look(p<.5?.5*Math.pow(2*p,e):1-.5*Math.pow(2-2*p,e)):mode=='mirror'?src[n]+(look(p<.5?2*p:2-2*p)-src[n])*am:src[n]}
+ return out;
+}
+function frameWave(i,mode='none',am=0){
+ am=Math.round(Math.min(1,Math.max(0,am))*10)/10;if(mode=='fm'||!am)mode='none';
+ const key=wt.ver+':'+i+':'+mode+':'+am;if(fwaves.has(key))return fwaves.get(key);
+ const re=new Float32Array(WTN),im=new Float32Array(WTN),src=wt.frames.subarray(i*WTN,(i+1)*WTN);re.set(mode=='none'?src:warpFrame(src,mode,am));fft(re,im,false);
  const r=new Float32Array(257),m=new Float32Array(257);for(let k=1;k<257;k++){r[k]=2*re[k]/WTN;m[k]=-2*im[k]/WTN}
- const w=AC.createPeriodicWave(r,m);if(fwaves.size>64)fwaves.clear();fwaves.set(key,w);return w;
+ const w=AC.createPeriodicWave(r,m);if(fwaves.size>96)fwaves.clear();fwaves.set(key,w);return w;
 }
-function wosc(){
- if(wmode=='worklet'){const node=new AudioWorkletNode(AC,'wt-osc',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[1]}),P=node.parameters;return {out:node,node,freq:P.get('freq'),det:P.get('detune'),pos:P.get('pos')}}
- const x=AC.createOscillator(),pg=gn(0);x.start();
- return {out:x,node:null,freq:x.frequency,det:x.detune,pos:pg.gain,cur:-1,setFrame(p){if(!wt.F)return;const i=Math.round(Math.min(1,Math.max(0,p))*(wt.F-1)),k=wt.ver+':'+i;if(this.cur!==k){this.cur=k;x.setPeriodicWave(frameWave(i))}}};
+// unison: voices spread evenly over the detune; the middle ones at full level, the outer ones at Blend; total power kept the same
+function uniSpread(n,det,blend){
+ const c=[],w=[];let s2=0;
+ for(let u=0;u<n;u++){const x=n==1?0:u/(n-1)*2-1;c.push(x*det);const g=n<=2||Math.abs(x)<=1/(n-1)+1e-9?1:blend;w.push(g);s2+=g*g}
+ return {c,w:w.map(g=>g/Math.sqrt(s2))};
 }
+function wosc(fm){
+ if(wmode=='worklet'){
+  const node=new AudioWorkletNode(AC,'wt-osc',{numberOfInputs:fm?1:0,numberOfOutputs:1,outputChannelCount:[1]}),P=node.parameters;
+  return {out:node,node,freq:P.get('freq'),det:P.get('detune'),pos:P.get('pos'),warp:P.get('warp'),on:P.get('on'),ck:'',
+   cfg(c){const k=JSON.stringify(c);if(k!=this.ck){this.ck=k;node.port.postMessage({cfg:c})}}};
+ }
+ // native: one OscillatorNode per unison voice, all fed the same frequency and detune
+ const out=gn(1),fc=cs(),dc=cs(),pg=gn(0),wg=gn(0);if(fm===true)fm=null;
+ const x={out,node:null,freq:fc.offset,det:dc.offset,pos:pg.gain,warp:fm?fm.gain:wg.gain,list:[],cur:'',c:{n:0,det:0,blend:1,mode:'none'},am:0,
+  cfg(c){
+   const L=this.list;
+   while(L.length>c.n){const y=L.pop();y.o.stop();y.o.disconnect();y.g.disconnect()}
+   while(L.length<c.n){const o=AC.createOscillator(),g=gn(1);o.frequency.value=0;fc.connect(o.frequency);dc.connect(o.detune);fm?.connect(o.frequency);o.connect(g).connect(out);o.start();if(this.cur)o.setPeriodicWave(this.wave);L.push({o,g})}
+   const sp=uniSpread(c.n,c.det,c.blend);L.forEach((y,u)=>{y.o.detune.value=sp.c[u];y.g.gain.value=sp.w[u]});this.c=c;
+  },
+  setFrame(p,am){if(!wt.F)return;const i=Math.round(Math.min(1,Math.max(0,p))*(wt.F-1)),m=this.c.mode,a=Math.round(Math.min(1,Math.max(0,am))*10)/10,k=wt.ver+':'+i+':'+m+':'+a;
+   if(this.cur!==k){this.cur=k;this.wave=frameWave(i,m,a);this.list.forEach(y=>y.o.setPeriodicWave(this.wave))}}};
+ x.cfg({n:1,det:0,blend:1,mode:'none'});return x;
+}
+// tanh drive between the oscillators and the filter
+const wdcurve=Float32Array.from({length:2048},(_,i)=>Math.tanh(4*(i/1023.5-1)));
 function buildW(n){
- const o=[wosc(),wosc()],sub=AC.createOscillator(),lv=[gn(0),gn(0),gn(0)],ng=gn(0),ns=AC.createBufferSource(),f=AC.createBiquadFilter(),f2=AC.createBiquadFilter(),g=gn(0),vm=gn(1),fenv=cs(),aenv=cs(),famt=gn(0);
- o.forEach((x,i)=>{x.out.connect(lv[i]);lv[i].connect(f)});sub.connect(lv[2]);lv[2].connect(f);sub.start();
- ns.buffer=hiss;ns.loop=true;ns.connect(ng).connect(f);ns.start(0,n*.5);
+ // native FM: oscillator 2 moves oscillator 1's frequency; fmd is set per note from oscillator 2's pitch, fma is the warp amount
+ const fmd=wmode=='worklet'?null:gn(0),fma=fmd?gn(0):null;
+ const o=[wosc(fma||true),wosc()],sub=AC.createOscillator(),lv=[gn(0),gn(0),gn(0)],ng=gn(0),ns=AC.createBufferSource(),f=AC.createBiquadFilter(),f2=AC.createBiquadFilter(),g=gn(0),vm=gn(1),fenv=cs(),aenv=cs(),famt=gn(0);
+ const mx=gn(1),dpre=gn(.25),ds=AC.createWaveShaper(),dpost=gn(1);ds.curve=wdcurve;ds.oversample='2x';dpre.connect(ds).connect(dpost).connect(f);
+ if(fmd){o[1].out.connect(fmd).connect(fma)}else o[1].out.connect(o[0].node);
+ o.forEach((x,i)=>{x.out.connect(lv[i]);lv[i].connect(mx)});sub.connect(lv[2]);lv[2].connect(mx);sub.start();mx.connect(f);
+ ns.buffer=hiss;ns.loop=true;ns.connect(ng).connect(mx);ns.start(0,n*.5);
  f.connect(f2).connect(g).connect(vm);fenv.connect(famt);
  const src={lfo:wl1.out,lfo2:wl2.out,env:aenv,fenv,vel:cs(),key:cs(),rnd:cs(),sh:wshlp};
  const slots=[1,2,3,4].map(()=>{const sl={mul:gn(1),amt:gn(0),amt2:gn(0),key:'',s:'',x:'',t:0};sl.mul.connect(sl.amt);sl.mul.connect(sl.amt2);return sl});
- return {o,sub,lv,ng,f,f2,g,vm,fenv,aenv,famt,src,slots,fon:false,ft:0,free:0,start:0,on:false};
+ return {o,sub,lv,ng,f,f2,g,vm,fenv,aenv,famt,src,slots,mx,dpre,dpost,drv:false,fmd,fon:false,ft:0,free:0,start:0,on:false};
 }
 // the worklet module and the voices are made once, then the table is sent to the oscillators
 async function wtInit(){
@@ -901,19 +969,20 @@ function wtSend(){
  const port=wvs[0].o[0].node.port;
  return new Promise(ok=>{const to=setTimeout(ok,3000);port.onmessage=e=>{if(e.data.ready){clearTimeout(to);ok()}};port.postMessage({F:wt.F,levels:wt.levels})});
 }
-const wDst=(v,d)=>d=='cut'?[v.f.detune,v.f2.detune]:d=='pitch'?[v.o[0].det,v.o[1].det,v.sub.detune]:d=='p2'?[v.o[1].det]:d=='pos'?[v.o[0].pos,v.o[1].pos]:d=='ps2'?[v.o[1].pos]:d=='l1'?[v.lv[0].gain]:d=='l2'?[v.lv[1].gain]:d=='l3'?[v.lv[2].gain]:d=='noise'?[v.ng.gain]:d=='none'?[]:[v.vm.gain];
+const wDst=(v,d)=>d=='wa1'?[v.o[0].warp]:d=='wa2'?[v.o[1].warp]:d=='cut'?[v.f.detune,v.f2.detune]:d=='pitch'?[v.o[0].det,v.o[1].det,v.sub.detune]:d=='p2'?[v.o[1].det]:d=='pos'?[v.o[0].pos,v.o[1].pos]:d=='ps2'?[v.o[1].pos]:d=='l1'?[v.lv[0].gain]:d=='l2'?[v.lv[1].gain]:d=='l3'?[v.lv[2].gain]:d=='noise'?[v.ng.gain]:d=='none'?[]:[v.vm.gain];
 function wvoice(midi,when,dur,vel){
  if(!wvs)return null;
  retrig('wt',when);
  const p=S.wt,v=wvs.reduce((m,x)=>{const k=y=>Math.max(y.free,when);return k(x)<k(m)||(k(x)==k(m)&&x.start<m.start)?x:m});
  const f=440*2**((midi-69)/12),att=secs(p.a,1.5),off=when+dur,rel=secs(p.r,3),level=.16*gainFor(vel);
- v.o.forEach((x,i)=>{x.freq.cancelScheduledValues(when);x.freq.setValueAtTime(f*2**p['o'+(i+1)],when);x.setFrame?.(p['p'+(i+1)]/100)});
+ v.o.forEach((x,i)=>{x.freq.cancelScheduledValues(when);x.freq.setValueAtTime(f*2**p['o'+(i+1)],when);x.setFrame?.(p['p'+(i+1)]/100,p['wa'+(i+1)]/100)});
+ if(v.fmd){v.fmd.gain.cancelScheduledValues(when);v.fmd.gain.setValueAtTime(p.wm1=='fm'?2*Math.PI*3*f*2**p.o2:0,when)}
  v.sub.frequency.cancelScheduledValues(when);v.sub.frequency.setValueAtTime(f/2**p.so,when);
  v.g.gain.cancelScheduledValues(when);
  v.g.gain.setTargetAtTime(level,when,att/3);
  if(when+att<off)v.g.gain.setTargetAtTime(level*p.s/100,when+att,secs(p.d,2)/3);
  v.g.gain.setTargetAtTime(0,off,rel/3);v.start=when;v.free=off+rel;gate(v,v.vm,wbus,off+rel*3.5+.05);
- v.o.forEach(x=>x.node?.port.postMessage({until:v.gate}));
+ v.o.forEach(x=>{if(x.on){x.on.cancelScheduledValues(when);x.on.setValueAtTime(1,when);x.on.setValueAtTime(0,v.gate)}});
  if(p.fe||[1,2,3,4].some(n=>p['ma'+n]||p['mb'+n])){
   const fa=secs(p.fa,1.5),fe=v.fenv.offset,ae=v.aenv.offset;
   fe.cancelScheduledValues(when);fe.setTargetAtTime(1,when,fa/3);if(when+fa<off)fe.setTargetAtTime(p.fs/100,when+fa,secs(p.fd,2)/3);fe.setTargetAtTime(0,off,secs(p.fr,3)/3);
@@ -925,7 +994,7 @@ function wvoice(midi,when,dur,vel){
 const wchord=(x,when,dur)=>x.notes.forEach(n=>wvoice(n,when,dur,x.vel));
 function hushWT(){toneGen++;lastV=new WeakMap();
  if(!wvs)return;const t=AC.currentTime;
- wvs.forEach(v=>{for(const a of [v.aenv.offset,v.fenv.offset]){a.cancelScheduledValues(0);a.setTargetAtTime(0,t,.01)}v.g.gain.cancelScheduledValues(0);v.g.gain.setTargetAtTime(0,t,.01);v.o.forEach(x=>{x.freq.cancelScheduledValues(0);x.node?.port.postMessage({until:t+.1})});v.free=v.start=0});
+ wvs.forEach(v=>{for(const a of [v.aenv.offset,v.fenv.offset]){a.cancelScheduledValues(0);a.setTargetAtTime(0,t,.01)}v.g.gain.cancelScheduledValues(0);v.g.gain.setTargetAtTime(0,t,.01);v.o.forEach(x=>{x.freq.cancelScheduledValues(0);if(x.on){x.on.cancelScheduledValues(t);x.on.setValueAtTime(0,t+.1)}});v.free=v.start=0});
 }
 function wtTone0(now){
  const p=S.wt,set=(a,x)=>{if(now)a.value=x;else if(chg(a,x))a.setTargetAtTime(x,AC.currentTime,.03)};
@@ -935,7 +1004,11 @@ function wtTone0(now){
  if(!wvs)return;
  const fe=p.fe/100,bp=p.fmode=='bp',ty=p.fmode=='hp'?'highpass':bp?'bandpass':'lowpass';
  wvs.forEach(v=>{
-  v.o.forEach((x,i)=>{const n=i+1;set(x.pos,p['p'+n]/100);set(x.det,p['fi'+n]);set(v.lv[i].gain,(p['l'+n]/100)**2)});
+  v.o.forEach((x,i)=>{const n=i+1,m=p['wm'+n]=='fm'&&n==2?'none':p['wm'+n];set(x.pos,p['p'+n]/100);set(x.det,p['fi'+n]);set(v.lv[i].gain,(p['l'+n]/100)**2);
+   set(x.warp,m=='none'?0:p['wa'+n]/100);x.cfg(wmode=='worklet'?{n:p['u'+n],det:p['ud'+n],blend:p['ub'+n]/100,mode:WMODES.indexOf(m)}:{n:p['u'+n],det:p['ud'+n],blend:p['ub'+n]/100,mode:m})});
+  // drive: 0 is a straight wire; above that the sum goes through tanh, louder in, a little quieter out
+  const dr=p.drv>0;if(dr!=v.drv){v.drv=dr;try{v.mx.disconnect()}catch{}v.mx.connect(dr?v.dpre:v.f)}
+  if(dr){set(v.dpre.gain,.25*(1+p.drv/100*7));set(v.dpost.gain,1/(1+p.drv/100*.4))}
   if(v.sub.type!=p.w3)v.sub.type=p.w3;set(v.lv[2].gain,(p.l3/100)**2);set(v.ng.gain,(p.noise/100)**2);
   if(v.f.type!=ty)v.f.type=v.f2.type=ty;
   for(const x of [v.f,v.f2])set(x.frequency,80*2**(p.cut/100*7.5));
@@ -1034,9 +1107,9 @@ const tone=memo(tone0,()=>sigOf(S.acid));
 const polyTone=memo(polyTone0,()=>sigOf(S.poly));
 const fmTone=memo(fmTone0,()=>sigOf(S.fm));
 const wtTone=memo(wtTone0,()=>sigOf(S.wt)+'v'+wt.ver+(wvs?1:0)+wmode);
-return {hissTone,scope,hissRun,duckReset,fvs,both,keyDown,release,live,hit,tone,note,hush,voice,chord,hushPoly,polyTone,play,mix,fmVoice,fmTone,hushFM,wvoice,wtTone,hushWT,wtInit,wtSend,wmode:()=>wmode};
+return {hissTone,scope,hissRun,duckReset,fvs,both,keyDown,release,live,hit,tone,note,hush,voice,chord,hushPoly,polyTone,play,mix,fmVoice,fmTone,hushFM,wvoice,wtTone,hushWT,wtInit,wtSend,wtMode:()=>wmode};
 }
-const {hissTone,scope,hissRun,duckReset,fvs,both,keyDown,release,live,hit,tone,note,hush,voice,chord,hushPoly,polyTone,play,mix,fmVoice,fmTone,hushFM,wvoice,wtTone,hushWT,wtInit,wtSend,wmode}=engine(AC);
+const {hissTone,scope,hissRun,duckReset,fvs,both,keyDown,release,live,hit,tone,note,hush,voice,chord,hushPoly,polyTone,play,mix,fmVoice,fmTone,hushFM,wvoice,wtTone,hushWT,wtInit,wtSend,wtMode}=engine(AC);
 let timer=null,next=0,step=0,queue=[],shown=-1;
 let grid=null,rec=false,clickOn=false,arpTimer=null;const held={p:[],f:[],w:[]};
 let si=0,secStart=0,secBase=0,lastPat=-1,at=null;
@@ -1431,12 +1504,13 @@ for(const k of ['len','vel'])$('w_'+k).oninput=e=>{wcur()[k]=+e.target.value;ren
 for(const w of SWAVES)$('ww3'+w).onclick=()=>{S.wt.w3=w;render()};
 for(const n of [1,2])$('wso'+n).onclick=()=>{S.wt.so=n;render()};
 for(const m of ['lp','hp','bp'])$('wmd'+m).onclick=()=>{S.wt.fmode=m;render()};
+for(const n of [1,2])for(const m of WMODES)if($('wwm'+n+m))$('wwm'+n+m).onclick=()=>{S.wt['wm'+n]=m;render()};
 for(const w of LW){$('wlw'+w).onclick=()=>{S.wt.lw=w;render()};$('wlw2'+w).onclick=()=>{S.wt.lw2=w;render()}}
 for(const n of [1,2,3,4])for(const [id,list] of [['wms'+n,MSRC],['wmx'+n,MSCL],['wmd'+n,WDST],['wme'+n,WDST]]){
  for(const [v,t] of list)$(id).add(new Option(t,v));
  $(id).onchange=e=>{S.wt[id.slice(1)]=e.target.value;render()};
 }
-const WK=['vol','p1','o1','fi1','l1','p2','o2','fi2','l2','l3','noise','cut','res','fe','lr','lr2','shr','shs','ag','ma1','ma2','ma3','ma4','mb1','mb2','mb3','mb4'];
+const WK=['vol','p1','o1','fi1','l1','p2','o2','fi2','l2','u1','ud1','ub1','wa1','u2','ud2','ub2','wa2','drv','l3','noise','cut','res','fe','lr','lr2','shr','shs','ag','ma1','ma2','ma3','ma4','mb1','mb2','mb3','mb4'];
 for(const k of WK)$('w_'+k).oninput=e=>{S.wt[k]=+e.target.value;render()};
 for(const [box,list] of [['wadsr',ADSR],['wfadsr',[['fa','Attack'],['fd','Decay'],['fs','Sustain'],['fr','Release']]]])for(const [k,n] of list){
  const l=document.createElement('label');l.className='kn';l.innerHTML=`<input type="range" id="w_${k}" min="0" max="100">${n}<output id="w_${k}O"></output>`;$(box).append(l);WK.push(k);
@@ -1444,6 +1518,7 @@ for(const [box,list] of [['wadsr',ADSR],['wfadsr',[['fa','Attack'],['fd','Decay'
 }
 // loading wavetables: any audio file, cut into frames
 const wtmsg=t=>{$('wtmsg').textContent=t};
+const wtSmooth=()=>{const m=wtMode();return m=='worklet'?'Smooth sweep: on. Position and warp move while a note plays.':m=='native'?'Smooth sweep: off. This browser has no AudioWorklet, so position and warp are set when each note starts (FM still moves).':''};
 async function wtUse(frames,F,name,fs){
  wt.frames=frames;wt.F=F;wt.name=name;wt.fs=fs;
  wt.levels=await wtBuild(frames,F,p=>wtmsg('Building the table '+Math.round(p*100)+'%'));wt.ver++;
@@ -1483,10 +1558,12 @@ function renderWT(){
  $('wt').hidden=S.view!='w';press('tabW',S.view=='w');
  if(S.view!='w'){wtTone();return}
  for(const w of SWAVES)press('ww3'+w,p.w3==w);press('wso1',p.so==1);press('wso2',p.so==2);for(const m of ['lp','hp','bp'])press('wmd'+m,p.fmode==m);
+ for(const n of [1,2])for(const m of WMODES)if($('wwm'+n+m))press('wwm'+n+m,p['wm'+n]==m);
+ $('wtsmooth').textContent=wtSmooth();
  for(const w of LW){press('wlw'+w,p.lw==w);press('wlw2'+w,p.lw2==w)}
  for(const n of [1,2,3,4])for(const t of ['ms','mx','md','me'])$('w'+t+n).value=p[t+n];
  arpShow('w','wt');press('wmute',p.mute);
- for(const k of WK){$('w_'+k).value=p[k];$('w_'+k+'O').textContent=k=='o1'||k=='o2'?(p[k]>0?'+':'')+p[k]+' oct':k=='lr'||k=='lr2'?lfoHz(p[k]).toFixed(lfoHz(p[k])<1?2:1)+' Hz':p[k]}
+ for(const k of WK){$('w_'+k).value=p[k];$('w_'+k+'O').textContent=k=='o1'||k=='o2'?(p[k]>0?'+':'')+p[k]+' oct':k=='ud1'||k=='ud2'?p[k]+' cents':k=='lr'||k=='lr2'?lfoHz(p[k]).toFixed(lfoHz(p[k])<1?2:1)+' Hz':p[k]}
  $('wtname').textContent=wt.name+' · '+wt.F+(wt.F>1?' frames':' frame');drawWT();
  [...$('wsteps').children].forEach((b,k)=>{const i=PG.w*16+k,y=p.pats[S.pat][i];b.textContent=y.notes.length?y.notes.map(nm).reduce((t,n,j)=>t+(j?j%2?' ':'\n':'')+n,''):i+1;b.classList.toggle('on',y.notes.length>0);b.setAttribute('aria-pressed',i==wsel)});
  [...$('wkeys').children].forEach((b,i)=>{b.setAttribute('aria-pressed',x.notes.includes(12*(woct+1)+i));b.disabled=12*(woct+1)+i>84});
@@ -1534,6 +1611,8 @@ const channel=i=>isDrum(i)?S.tr[trackOf(i)]:synthOf(i);
 const getLevel=i=>channel(i).vol;
 function setLevel(i,v){channel(i).vol=v}
 function setMute(i,v){channel(i).mute=v}
+$('muteall').onclick=()=>{const old=CH.map(isMuted),all=old.every(x=>x);CH.forEach(i=>setMute(i,!all));render();undoable(all?'Unmuted every channel.':'Muted every channel.',()=>{CH.forEach(i=>setMute(i,old[i]))})};
+$('solooff').onclick=()=>{const old=[...S.mix.solo];S.mix.solo.fill(false);render();undoable('Solo cleared.',()=>{S.mix.solo=old})};
 // show all twelve drum tracks first, then the three synths
 for(const i of [...CH.filter(isDrum),8,9,10,15,16]){
  const r=document.createElement('div');r.className='strip';r.dataset.ch=i;
@@ -1554,6 +1633,7 @@ function renderMix(){
  const press=(id,v)=>$(id).setAttribute('aria-pressed',!!v),show=(id,v)=>{$(id).value=v;$(id+'O').textContent=v};
  $('mixer').hidden=S.view!='m';press('tabM',S.view=='m');
  if(S.view!='m'){mix();return}
+ {const all=CH.every(isMuted);$('muteall').textContent=all?'Unmute all':'Mute all';press('muteall',all);$('solooff').disabled=!S.mix.solo.some(x=>x)}
  [...$('strips').children].forEach(r=>{const i=+r.dataset.ch;r.querySelector('span').textContent=chName(i);press('mm'+i,isMuted(i));press('mso'+i,S.mix.solo[i]);show('mx_l'+i,getLevel(i));show('mx_e'+i,S.mix.se[i]);show('mx_x'+i,S.mix.sx[i]);show('mx_c'+i,S.mix.sc[i])});
  for(const k of MX)show('mx_'+k,S.mix[k]);
  {const m=S.mix,sync=m.seSync!==false,M=SEMODES[m.seMode-1]||SEMODES[8],h1=seHead1(m);
@@ -1709,7 +1789,7 @@ const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer;
 $('bsave').onclick=()=>job(async()=>{
  const samples=[];for(const r of raws)samples.push(r?await b64(r):null);
  const tbl=wt.custom?{name:wt.name,F:wt.F,fs:wt.fs,frames:await b64(wt.frames.buffer.slice(0))}:null;
- await offer('dubraut-backup.json',JSON.stringify({app:'dubraut',version:1,state:S,samples,wavetable:tbl}));
+ await offer('dubraut-backup.json',JSON.stringify({app:'dubraut',version:1,state:S,samples,wavetable:tbl,patches:await patchPack()}));
 });
 // fill in anything a project saved by an earlier version doesn't have yet
 function upgrade(v){
@@ -1751,6 +1831,7 @@ function upgrade(v){
  const noPwm=o=>{if(!o||typeof o!='object')return;for(const k of ['w1','w2','w3'])if(o[k]==='pwm')o[k]='square';for(const n of [1,2,3,4])for(const [d,a] of [['md'+n,'ma'+n],['me'+n,'mb'+n],['xd'+n,'xa'+n],['xe'+n,'xb'+n]])if(o[d]==='pw'){o[d]='none';o[a]=0}delete o.pw};
  noPwm(v.fm);noPwm(v.poly);
  v.fm={...fmDefault(),...v.fm};
+ if(v.wt&&typeof v.wt=='object'&&!('u1' in v.wt))v.wt.u1=1;
  v.wt={...wtDefault(),...v.wt};
  return v;
 }
@@ -1782,7 +1863,7 @@ function clean(v){
  if(!OWAVES.includes(o.poly.w3))o.poly.w3='square';if(!['lp','hp','bp'].includes(o.poly.fmode))o.poly.fmode='lp';
  for(const y of [o.poly,o.fm,o.wt]){y.ao=+!!y.ao;if(!ARPM.some(x=>x[0]==y.am))y.am='up';if(!ARPR.includes(y.ar))y.ar=1;y.ac=int(y.ac,1,3)}
  for(const n of [1,2,3,4])for(const [k,list] of [['ms'+n,MSRC],['mx'+n,MSCL],['md'+n,WDST],['me'+n,WDST]])if(!list.some(x=>x[0]==o.wt[k]))o.wt[k]=wtDefault()[k];
- if(!LW.includes(o.wt.lw))o.wt.lw='sine';if(!LW.includes(o.wt.lw2))o.wt.lw2='sine';if(!SWAVES.includes(o.wt.w3))o.wt.w3='sine';o.wt.so=int(o.wt.so,1,2);if(!['lp','hp','bp'].includes(o.wt.fmode))o.wt.fmode='lp';
+ if(!LW.includes(o.wt.lw))o.wt.lw='sine';if(!LW.includes(o.wt.lw2))o.wt.lw2='sine';if(!SWAVES.includes(o.wt.w3))o.wt.w3='sine';o.wt.so=int(o.wt.so,1,2);for(const n of [1,2])if(!WMODES.includes(o.wt['wm'+n])||n==2&&o.wt.wm2=='fm')o.wt['wm'+n]='none';if(!['lp','hp','bp'].includes(o.wt.fmode))o.wt.fmode='lp';
  o.wt.pats.forEach((p,a)=>p.forEach((x,i)=>{const y=v.wt?.pats?.[a]?.[i];x.notes=(Array.isArray(y?.notes)?y.notes:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<128).slice(0,4);x.len=int(Number(y?.len)||1,1,STEPS)}));
  o.song=(Array.isArray(v.song)?v.song:[]).slice(0,32).map(x=>({p:int(Number(x?.p)||0,0,3),bars:int(Number(x?.bars)||1,1,32)}));
  o.sig=SIGS.find(x=>Array.isArray(v.sig)&&x[0]==v.sig[0]&&x[1]==v.sig[1])?.slice()||[4,4];
@@ -1803,11 +1884,12 @@ $('bload').onclick=()=>$('bfile').click();
 $('bfile').onchange=e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
  job(async()=>{
-  let next,files,tbl;
-  try{const j=JSON.parse(await f.text());if(!['dubraut','pocket-eight'].includes(j.app)||!j.state?.pats)throw 0;next=clean(upgrade(j.state));files=Array.from({length:8},(_,i)=>j.samples?.[i]?unb64(j.samples[i]):null);const w=j.wavetable;tbl=null;if(w&&typeof w.frames=='string'){const F=Math.round(+w.F),fr=new Float32Array(unb64(w.frames));if(F>=1&&F<=256&&fr.length==F*WTN&&fr.every(Number.isFinite))tbl={frames:fr,F,name:String(w.name||'Wavetable').slice(0,60),fs:Math.round(+w.fs)||2048}}}
+  let next,files,tbl,pt;
+  try{const j=JSON.parse(await f.text());if(!['dubraut','pocket-eight'].includes(j.app)||!j.state?.pats)throw 0;next=clean(upgrade(j.state));files=Array.from({length:8},(_,i)=>j.samples?.[i]?unb64(j.samples[i]):null);const w=j.wavetable;tbl=null;if(w&&typeof w.frames=='string'){const F=Math.round(+w.F),fr=new Float32Array(unb64(w.frames));if(F>=1&&F<=256&&fr.length==F*WTN&&fr.every(Number.isFinite))tbl={frames:fr,F,name:String(w.name||'Wavetable').slice(0,60),fs:Math.round(+w.fs)||2048}}pt=patchUnpack(j.patches)}
   catch{throw Error("That isn't a readable Dubräut backup.")}
   const before=copyOf(S),beforeFiles=[...raws],beforeTbl=wt.custom?{frames:wt.frames,F:wt.F,name:wt.name,fs:wt.fs}:null;
   const kept=await applyProject(next,files,tbl);
+  if(pt){patchMerge(pt);await patchStore();patchLists()}
   say(kept?'Backup restored. ':'Restored, but this browser could not keep it. ');
   const u=document.createElement('button');u.textContent='Undo';u.onclick=()=>job(async()=>{await applyProject(before,beforeFiles,beforeTbl);say('Previous project is back.')});$('msg').append(u);
  });
@@ -2100,6 +2182,79 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{if(e.code=='Space')e.preventDefault();keyUp(e.code)});
 for(const v of ['a','p','f','w'])buildKeys(v);
 // on wide screens the sound controls sit on the left and the sequencer stays on the right
+// ---- patches for each synth and kits for the drums, kept on this device and in backups
+// a patch is the part's sound without its notes or mute; a Wave patch also keeps its wavetable; a kit keeps all 12 tracks and the 8 samples
+const PARTS=[['drums','kit','Kits','Kit'],['acid','acid','Patches','Patch'],['poly','poly','Patches','Patch'],['fm','fm','Patches','Patch'],['wt','wt','Patches','Patch'],['hiss','hiss','Patches','Patch']];
+let PATCH={acid:[],poly:[],fm:[],wt:[],hiss:[],kit:[]};
+const soundOf=k=>{const o=copyOf(S[k]);delete o.pats;delete o.mute;return o};
+async function patchStore(){try{await put('patches',PATCH);return true}catch{return false}}
+function patchList(k){const sel=$('pl_'+k),cur=sel.value;sel.replaceChildren(new Option(PATCH[k].length?'Saved '+(k=='kit'?'kits':'patches')+'…':'None saved',''));for(const p of PATCH[k])sel.add(new Option(p.name,p.name));sel.value=PATCH[k].some(p=>p.name==cur)?cur:''}
+const patchLists=()=>PARTS.forEach(([,k])=>patchList(k));
+function patchUI(view,k,title,one){
+ const sec=document.createElement('section');
+ sec.innerHTML=`<div>${title}</div><div class="row"><input class="pname" id="pn_${k}" maxlength="40" placeholder="${one} name" aria-label="${one} name"><button id="ps_${k}">Save ${one.toLowerCase()}</button></div><div class="row"><select id="pl_${k}" aria-label="Saved ${title.toLowerCase()}"></select><button id="pld_${k}">Load</button><button id="pdl_${k}">Delete</button></div>`;
+ const v=$(view);if(view=='drums')v.insertBefore(sec,v.children[v.children.length-2]);else v.insertBefore(sec,v.children[1]);
+ $('ps_'+k).onclick=()=>job(()=>patchSave(k,one));
+ $('pld_'+k).onclick=()=>job(()=>patchLoad(k,one));
+ $('pdl_'+k).onclick=()=>job(async()=>{const n=$('pl_'+k).value,i=PATCH[k].findIndex(p=>p.name==n);if(i<0)return say('Pick one to delete first.');const [p]=PATCH[k].splice(i,1);await patchStore();patchList(k);
+  undoable('Deleted '+n+'.',()=>{PATCH[k].splice(i,0,p);PATCH[k].sort((a,b)=>a.name.localeCompare(b.name));patchStore();patchList(k)})});
+ $('pl_'+k).onchange=e=>{if(e.target.value)$('pn_'+k).value=e.target.value};
+}
+async function patchSave(k,one){
+ const n=$('pn_'+k).value.trim().slice(0,40);if(!n)return say('Type a name for the '+one.toLowerCase()+' first.');
+ let p;
+ if(k=='kit'){const tr=copyOf(S.tr);tr.forEach(t=>delete t.mute);p={name:n,tr,samples:raws.map(r=>r?r.slice(0):null)}}
+ else{p={name:n,data:soundOf(k)};if(k=='wt'&&wt.custom)p.table={frames:wt.frames.slice(0),F:wt.F,name:wt.name,fs:wt.fs}}
+ const i=PATCH[k].findIndex(x=>x.name==n),old=i<0?null:PATCH[k][i];
+ if(old)PATCH[k][i]=p;else{PATCH[k].push(p);PATCH[k].sort((a,b)=>a.name.localeCompare(b.name))}
+ const kept=await patchStore();patchList(k);$('pl_'+k).value=n;
+ say((old?'Replaced ':'Saved ')+n+(kept?'.':', but this browser could not keep it for next time.'));
+}
+// a loaded patch goes through the same checks as a saved project
+async function patchLoad(k,one){
+ const n=$('pl_'+k).value,p=PATCH[k].find(x=>x.name==n);if(!p)return say('Pick a '+one.toLowerCase()+' to load first.');
+ if(k=='kit'){
+  const decoded=[];for(let i=0;i<8;i++)decoded.push(p.samples?.[i]?await AC.decodeAudioData(p.samples[i].slice(0)):synth(i));
+  const before={tr:copyOf(S.tr),raws:[...raws],buf:[...buf]};
+  const next=clean(upgrade({...copyOf(S),tr:p.tr.map((t,i)=>({...t,mute:S.tr[i]?.mute??false}))}));
+  S.tr=next.tr;decoded.forEach((b,i)=>{buf[i]=b;raws[i]=p.samples?.[i]||null});drawn='';render();
+  try{for(let i=0;i<8;i++)await put('s'+i,raws[i]);await put('state',S)}catch{}
+  undoable('Loaded kit '+n+'.',()=>{S.tr=before.tr;before.buf.forEach((b,i)=>{buf[i]=b;raws[i]=before.raws[i]});drawn='';job(async()=>{for(let i=0;i<8;i++)await put('s'+i,raws[i])})});
+  return;
+ }
+ const before=S[k],bt=k=='wt'?{custom:wt.custom,frames:wt.frames,F:wt.F,name:wt.name,fs:wt.fs}:null;
+ const next=clean(upgrade({...copyOf(S),[k]:{...copyOf(p.data),pats:S[k].pats,mute:S[k].mute}}));
+ S[k]=next[k];
+ if(k=='wt'){if(p.table){wt.custom=true;await wtUse(p.table.frames.slice(0),p.table.F,p.table.name,p.table.fs)}else await wtBoot();await wtSave();wtmsg('')}
+ render();
+ undoable('Loaded '+n+'.',()=>{S[k]={...before,pats:S[k].pats,mute:S[k].mute};if(bt)job(async()=>{wt.custom=bt.custom;await wtUse(bt.frames,bt.F,bt.name,bt.fs);await wtSave();wtmsg('');render()})});
+}
+// backups carry patches with samples and tables as base64
+async function patchPack(){
+ const o={};for(const [,k] of PARTS)o[k]=[];
+ for(const [,k] of PARTS)for(const p of PATCH[k]){
+  if(k=='kit'){const sm=[];for(const r of p.samples)sm.push(r?await b64(r):null);o.kit.push({name:p.name,tr:p.tr,samples:sm})}
+  else o[k].push({name:p.name,data:p.data,table:p.table?{F:p.table.F,name:p.table.name,fs:p.table.fs,frames:await b64(p.table.frames.buffer.slice(0))}:null});
+ }
+ return o;
+}
+function patchUnpack(o){
+ const r={};for(const [,k] of PARTS)r[k]=[];if(!o||typeof o!='object')return r;
+ for(const [,k] of PARTS)for(const p of (Array.isArray(o[k])?o[k]:[]).slice(0,200)){
+  const name=typeof p?.name=='string'?p.name.trim().slice(0,40):'';if(!name)continue;
+  try{
+   if(k=='kit'){if(!Array.isArray(p.tr))continue;r.kit.push({name,tr:p.tr.slice(0,12),samples:Array.from({length:8},(_,i)=>typeof p.samples?.[i]=='string'?unb64(p.samples[i]):null)})}
+   else{if(!p.data||typeof p.data!='object')continue;let table=null;const t=p.table;
+    if(k=='wt'&&t&&typeof t.frames=='string'){const F=Math.round(+t.F),fr=new Float32Array(unb64(t.frames));if(F>=1&&F<=256&&fr.length==F*WTN&&fr.every(Number.isFinite))table={frames:fr,F,name:String(t.name||'Wavetable').slice(0,60),fs:Math.round(+t.fs)||2048}}
+    r[k].push({name,data:p.data,table})}
+  }catch{}
+ }
+ return r;
+}
+// restoring a backup adds its patches; ones with the same name are replaced
+function patchMerge(o){for(const [,k] of PARTS){for(const p of o[k]){const i=PATCH[k].findIndex(x=>x.name==p.name);if(i<0)PATCH[k].push(p);else PATCH[k][i]=p}PATCH[k].sort((a,b)=>a.name.localeCompare(b.name))}}
+for(const [view,k,title,one] of PARTS)patchUI(view,k,title,one);
+patchLists();
 for(const id of ['drums','acid','poly','fm','wt']){
  const view=$(id),parts=[...view.children],side=document.createElement('div'),seq=document.createElement('div');
  side.className='side';seq.className='seq';side.append(...parts.slice(0,-2));seq.append(...parts.slice(-2));view.append(side,seq);
@@ -2418,6 +2573,7 @@ render();
   if(s){upgrade(s);const old=s.poly;if(old&&old.wave){const d=Math.round(old.det*.3);Object.assign(old,{w1:old.wave,w2:old.wave,fi1:-d,fi2:d});delete old.wave;delete old.det}
    S={...S,...s,acid:{...S.acid,...s.acid},poly:{...S.poly,...s.poly}};for(let i=0;i<8;i++){const raw=await get('s'+i);if(raw){buf[i]=await AC.decodeAudioData(raw.slice(0));raws[i]=raw}else S.tr[i].name=NAMES[i]}}
  }catch{say('Saved data is unavailable, so changes may not be kept.')}
+    try{const pt=await get('patches');if(pt&&typeof pt=='object')for(const [,k] of PARTS)if(Array.isArray(pt[k]))PATCH[k]=pt[k]}catch{}patchLists();
     ready=true;render();
     (async()=>{try{const w=await get('wt');if(w&&w.frames){wt.custom=true;await wtUse(new Float32Array(w.frames),w.F,w.name,w.fs)}else await wtBoot()}catch{await wtBoot()}await wtInit();render()})();
 })();
