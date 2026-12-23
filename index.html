@@ -276,9 +276,10 @@ main.basic .adv{display:none!important}
 <section><div>Export audio (WAV in a zip)</div><div class="row"><button id="xsong" class="saver">Export song</button><button id="xpat" class="saver">Export pattern, 4 bars</button></div></section>
 <section><div>Spectrum meter</div><div class="row"><button id="scopeon">Show spectrum meter</button></div></section>
 <section><div>Audio buffer</div><div class="row"><button id="lat0">Low latency</button><button id="lat1">Stable</button></div><div id="latmsg" style="font-size:13px;color:var(--dim);min-height:18px"></div></section>
+<section><div>Sound engine</div><div class="row"><button id="lite0">Full quality</button><button id="lite1">Light</button></div><div id="litemsg" style="font-size:13px;color:var(--dim);min-height:18px"></div></section>
 <section><div>Audio check</div><div class="row"><button id="achk">Check audio</button><button id="arestart">Restart audio</button></div></section>
 <section><div>Project backup (includes your samples)</div><div class="row"><button id="bsave" class="saver">Save backup</button><button id="bload">Restore backup</button></div><input type="file" id="bfile" accept=".json,application/json" hidden></section>
-<p id="appver" style="font-size:13px;color:var(--dim);margin:8px 0 0">Version 2026-12-19c · patches, kits, fatter Wave</p>
+<p id="appver" style="font-size:13px;color:var(--dim);margin:8px 0 0">Version 2026-12-23 · steady timing, Light engine</p>
 </div>
 <div id="kbbar" hidden>
 <div class="kw" id="kw_w" hidden><div class="row"><button id="kdn_w">−</button><span class="koct" id="koct_w"></span><button id="kup_w">+</button><button class="kbh">Hide keys</button></div><div class="kbd" id="kb_w"></div></div>
@@ -291,7 +292,9 @@ main.basic .adv{display:none!important}
 const $=id=>document.getElementById(id);
 // bigger audio buffers ("stable") stop crackles on slower phones at the cost of a little key latency; Android starts on stable
 const LAT=(()=>{try{const v=localStorage.getItem('dubraut-lat');if(v=='0'||v=='1')return +v}catch{}return /Android/i.test(navigator.userAgent)?1:0})();
-const AC=new (window.AudioContext||window.webkitAudioContext)({latencyHint:LAT?'playback':'balanced'});
+// Light runs the live engine at 24 kHz: about half the work for every voice and effect; exports stay at full quality
+const LITE=(()=>{try{return localStorage.getItem('dubraut-lite')=='1'}catch{return false}})();
+const AC=(()=>{const C=window.AudioContext||window.webkitAudioContext,o={latencyHint:LAT?'playback':'balanced'};if(LITE)try{return new C({...o,sampleRate:24000})}catch{}return new C(o)})();
 // iPhone and iPad: sound must start from a tap, and the ringer switch mutes Web Audio unless the page counts as media playback
 let unlocked=false;
 function unlockAudio(){
@@ -436,8 +439,8 @@ const SEMODES=[[1],[2],[3],[2,3],[1],[2],[3],[1,2],[2,3],[1,3],[1,2,3],[]].map((
 const seText=(m,i)=>'Mode '+(i+1)+': '+(m.h.length?'head'+(m.h.length>1?'s ':' ')+m.h.join(' + '):'reverb only')+(m.rev&&m.h.length?' + reverb':'');
 // a spring tank: dispersive chirps returning every ~40 ms over a decaying wash
 function springIR(ctx){
- const sr=ctx.sampleRate,n=Math.floor(sr*2.4),b=ctx.createBuffer(1,n,sr),d=b.getChannelData(0);
- for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*.3*Math.exp(-i/sr/.6);
+ const sr=ctx.sampleRate,n=Math.floor(sr*1.3),b=ctx.createBuffer(1,n,sr),d=b.getChannelData(0);
+ for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*.3*Math.exp(-i/sr/.32);
  for(let k=0;k<45;k++){const t0=.011+k*.037,amp=Math.exp(-k*.12)*.7;let ph=0;for(let j=0;j<sr*.035;j++){const t=j/sr,i=Math.floor(t0*sr)+j;if(i>=n)break;ph+=2*Math.PI*(3400*Math.exp(-t*85)+220)/sr;d[i]+=amp*Math.sin(ph)*Math.exp(-t*55)}}
  return b;
 }
@@ -753,7 +756,7 @@ function voice(midi,when,dur,vel){
  v.g.gain.cancelScheduledValues(when);v.o.forEach(x=>{x.frequency.cancelScheduledValues(when);x.frequency.setValueAtTime(f,when)});
  v.g.gain.setTargetAtTime(level,when,att/3);
  if(when+att<off)v.g.gain.setTargetAtTime(level*p.s/100,when+att,secs(p.d,2)/3);
- v.g.gain.setTargetAtTime(0,off,rel/3);v.start=when;v.free=off+rel;gate(v,v.vm,pbus,off+rel*3.5+.05);
+ v.g.gain.setTargetAtTime(0,off,rel/3);v.start=when;v.free=off+rel;gate(v,v.vm,pbus,off+rel*2.3+.05);
  // modulation sources follow the note, but only when something is listening
  if(p.fe||[1,2,3,4].some(n=>p['xa'+n]||p['xb'+n])){
   const fa=secs(p.fa,1.5),fe=v.fenv.offset,ae=v.aenv.offset;
@@ -854,11 +857,11 @@ function fmVoice(midi,when,dur,vel){
  });
  for(const [a,peak] of [[v.g.gain,level],[v.aenv.offset,1]]){a.cancelScheduledValues(when);a.setTargetAtTime(peak,when,att/3);if(when+att<off)a.setTargetAtTime(peak*p.s/100,when+att,secs(p.d,2)/3);a.setTargetAtTime(0,off,rel/3)}
  for(const [k,x] of [['vel',(vel??100)/127],['key',(midi-60)/36],['rnd',Math.random()*2-1]]){v.src[k].offset.cancelScheduledValues(when);v.src[k].offset.setValueAtTime(x,when)}
- v.f=f;v.start=when;v.free=off+rel;gate(v,v.vm,fbus,off+rel*3.5+.05);
+ v.f=f;v.start=when;v.free=off+rel;gate(v,v.vm,fbus,off+rel*2.3+.05);
  return v;
 }
 // let go of a held FM note: every operator and the amp fade together
-function fmRelease(v,now){const rel=secs(S.fm.r,3);for(const a of [v.g.gain,v.aenv.offset,...v.op.map(x=>x.env.gain)]){a.cancelScheduledValues(now);a.setTargetAtTime(0,now,rel/3)}v.free=now+rel;gate(v,v.vm,fbus,now+rel*3.5+.05)}
+function fmRelease(v,now){const rel=secs(S.fm.r,3);for(const a of [v.g.gain,v.aenv.offset,...v.op.map(x=>x.env.gain)]){a.cancelScheduledValues(now);a.setTargetAtTime(0,now,rel/3)}v.free=now+rel;gate(v,v.vm,fbus,now+rel*2.3+.05)}
 function fchord(c,when,dur){c.notes.forEach(n=>fmVoice(n,when,dur,c.vel))}
 function hushFM(){toneGen++;lastV=new WeakMap();
  const t=AC.currentTime;
@@ -981,7 +984,7 @@ function wvoice(midi,when,dur,vel){
  v.g.gain.cancelScheduledValues(when);
  v.g.gain.setTargetAtTime(level,when,att/3);
  if(when+att<off)v.g.gain.setTargetAtTime(level*p.s/100,when+att,secs(p.d,2)/3);
- v.g.gain.setTargetAtTime(0,off,rel/3);v.start=when;v.free=off+rel;gate(v,v.vm,wbus,off+rel*3.5+.05);
+ v.g.gain.setTargetAtTime(0,off,rel/3);v.start=when;v.free=off+rel;gate(v,v.vm,wbus,off+rel*2.3+.05);
  v.o.forEach(x=>{if(x.on){x.on.cancelScheduledValues(when);x.on.setValueAtTime(1,when);x.on.setValueAtTime(0,v.gate)}});
  if(p.fe||[1,2,3,4].some(n=>p['ma'+n]||p['mb'+n])){
   const fa=secs(p.fa,1.5),fe=v.fenv.offset,ae=v.aenv.offset;
@@ -1100,7 +1103,7 @@ function keyDown(kind,midi,vel=100){
   if(kind=='f')return fmRelease(v,now);
   for(const a of [v.g.gain,v.aenv.offset]){a.cancelScheduledValues(now);a.setTargetAtTime(0,now,rel/3)}
   {v.fenv.offset.cancelScheduledValues(now);v.fenv.offset.setTargetAtTime(0,now,secs(Q.fr,3)/3)}
-  v.free=now+rel;gate(v,v.vm,kind=='p'?pbus:kind=='w'?wbus:fbus,now+rel*3.5+.05);
+  v.free=now+rel;gate(v,v.vm,kind=='p'?pbus:kind=='w'?wbus:fbus,now+rel*2.3+.05);
  };
 }
 const tone=memo(tone0,()=>sigOf(S.acid));
@@ -1137,9 +1140,14 @@ function motionStep(pp,pos,sp=-1){
  // a knob held still keeps writing its value into every step while recording
  if(rec&&touching&&touching.id&&motionOk(touching.id)){if(sp>=0)(S.smot[touching.id]??={})[sp]=+touching.value;else (S.mot[pp][touching.id]??={})[modn(pos,S.lens[pp][chanOf(touching.id)])]=+touching.value}
 }
+// when the phone is too busy to run this on time, steps already in the past are skipped silently instead of
+// all firing at once (which sounded like the tempo speeding up), and it schedules further ahead for a while
+let ahead=.12,lates=0;
 function tick(){
- while(next<AC.currentTime+(document.hidden?1.5:.12)){
-  const d=60/S.bpm/4,when=next+(step%2?d*S.swing/100:0);
+ const now=AC.currentTime;
+ if(next<now-.02){ahead=Math.min(.4,ahead+.1);lates++}else ahead=Math.max(.12,ahead-.002);
+ while(next<now+(document.hidden?1.5:ahead)){
+  const d=60/S.bpm/4,when=next+(step%2?d*S.swing/100:0),late=when<now-.02;
   let pp=S.pat,pos=step,bar=0;
   if(S.songMode){
    if(si>=S.song.length){si=0;secStart=step;secBase=0}
@@ -1147,9 +1155,9 @@ function tick(){
    pos=step-secStart;pp=S.song[si].p;bar=Math.floor(pos/BAR());
   }
   const sp=S.songMode?secBase+pos:-1;
-  play(pp,pos,when,d,step);
+  if(!late)play(pp,pos,when,d,step);
   if(rec||Object.keys(S.mot[pp]).length||(S.songMode&&Object.keys(S.smot).length)){const id=setTimeout(()=>{motionTimers.delete(id);if(timer)motionStep(pp,pos,sp)},Math.max(0,(when-AC.currentTime)*1000));motionTimers.add(id)}
-  grid={t:next,pos,pp,d,sp};if(clickOn&&step%BEAT()==0)clickAt(next,step%BAR()==0);
+  grid={t:next,pos,pp,d,sp};if(clickOn&&!late&&step%BEAT()==0)clickAt(next,step%BAR()==0);
   if(!document.hidden)queue.push({step:pos,when,pp,si,bar});next+=d;step++;
  }
 }
@@ -1196,7 +1204,7 @@ $('play').onclick=async()=>{
  if(S.songMode&&!S.song.length)return say('The song is empty. Add a pattern on the Song tab.');
  unlockAudio();await AC.resume();if(timer)return;
  if(AC.state!='running')say('Sound is blocked. On iPhone, turn off silent mode and raise the volume, then tap Play again.');
- step=0;si=0;secStart=0;secBase=0;lastPat=-1;next=AC.currentTime+.05;timer=setInterval(tick,25);tick();draw();scopeStart();hissRun(true);
+ step=0;si=0;secStart=0;secBase=0;lastPat=-1;lates=0;ahead=.12;next=AC.currentTime+.05;timer=setInterval(tick,25);tick();draw();scopeStart();hissRun(true);
  playShow();$('play').setAttribute('aria-pressed',true);
 };
 // keep playing when the window is covered or in another tab; the browser slows timers there, so schedule further ahead
@@ -1723,6 +1731,8 @@ $('achk').onclick=async()=>{
  say(r);
 };
 for(const n of [0,1]){$('lat'+n).setAttribute('aria-pressed',LAT==n);$('lat'+n).onclick=async()=>{if(LAT==n)return;try{localStorage.setItem('dubraut-lat',n)}catch{}say(n?'Switching to stable audio...':'Switching to low latency...');stop();try{await put('state',S)}catch{}location.reload()}}
+for(const n of [0,1]){$('lite'+n).setAttribute('aria-pressed',+LITE==n);$('lite'+n).onclick=async()=>{if(+LITE==n)return;try{localStorage.setItem('dubraut-lite',n)}catch{}say(n?'Switching to the light engine...':'Switching to full quality...');stop();try{await put('state',S)}catch{}location.reload()}}
+$('litemsg').textContent=(LITE?'Light: the live sound runs at '+AC.sampleRate/1000+' kHz, about half the work, so less crackling. Very high treble is cut. Audio exports are still full quality.':'Full quality. If you hear crackling or the timing slips with many parts playing, try Light.');
 try{$('latmsg').textContent=(LAT?'Stable: fewer crackles, keys respond a little later.':'Low latency: keys respond fastest; switch to Stable if you hear crackles.')+(AC.baseLatency?' Buffer '+Math.round(AC.baseLatency*1000)+' ms.':'')}catch{}
 $('arestart').onclick=async()=>{say('Restarting audio...');stop();try{await put('state',S)}catch{}location.reload()};
 // export, backup and restore
@@ -1752,7 +1762,7 @@ async function offer(filename,data){
 }
 async function job(fn){if(busy)return;busy=true;savers(false);try{await fn()}catch(e){const t=e.message||'Something went wrong. Try again.';say(t);if(!$('savebox').hidden)sheet(t)}busy=false;savers(!!dl)}
 async function bounce(sections){
- const d=60/S.bpm/4,steps=sections.reduce((n,x)=>n+x.bars*BAR(),0),lead=.3,sr=AC.sampleRate;
+ const d=60/S.bpm/4,steps=sections.reduce((n,x)=>n+x.bars*BAR(),0),lead=.3,sr=LITE?48000:AC.sampleRate;
  if(!steps)throw Error('The song is empty.');
  if(steps*d>600)throw Error('Export is limited to 10 minutes. Shorten the song.');
  const off=new OfflineAudioContext(2,Math.ceil((lead+steps*d+4)*sr),sr),E=engine(off);
