@@ -260,8 +260,9 @@ main.basic .adv{display:none!important}
 <section><div>All channels</div><div class="row"><button id="muteall">Mute all</button><button id="solooff">Solo all off</button></div></section>
 <section><div>Master</div><div class="knobs one"><label>Level<input type="range" id="mx_master" min="0" max="100"><output id="mx_masterO"></output></label></div></section>
 <section><div>Space echo</div><select id="semode" aria-label="Space echo mode"></select><div id="seheads" style="font-size:13px;color:var(--dim);min-height:18px"></div><div class="row"><button id="sesync">Sync to tempo</button><select id="sediv" aria-label="Repeat time of head 1"></select></div><div class="knobs one" id="seratebox" hidden><label>Repeat rate<input type="range" id="mx_seRate" min="0" max="100"><output id="mx_seRateO"></output></label></div><div class="knobs"><label>Intensity<input type="range" id="mx_seInt" min="0" max="100"><output id="mx_seIntO"></output></label><label>Echo vol<input type="range" id="mx_seEcho" min="0" max="100"><output id="mx_seEchoO"></output></label><label>Reverb vol<input type="range" id="mx_seRev" min="0" max="100"><output id="mx_seRevO"></output></label><label>Input<input type="range" id="mx_seIn" min="0" max="100"><output id="mx_seInO"></output></label><label>Bass<input type="range" id="mx_seBass" min="-10" max="10"><output id="mx_seBassO"></output></label><label>Treble<input type="range" id="mx_seTreb" min="-10" max="10"><output id="mx_seTrebO"></output></label><label>Wow<input type="range" id="mx_seWow" min="0" max="100"><output id="mx_seWowO"></output></label></div></section>
+<section><div>Grains</div><select id="grmode" aria-label="Grains mode"></select><div id="grinfo" style="font-size:13px;color:var(--dim);min-height:18px"></div><div class="row"><button id="grhold">Hold</button></div><div class="knobs"><label>Activity<input type="range" id="mx_grAct" min="0" max="100"><output id="mx_grActO"></output></label><label>Time<input type="range" id="mx_grTime" min="0" max="100"><output id="mx_grTimeO"></output></label><label>Pitch<input type="range" id="mx_grPitch" min="0" max="100"><output id="mx_grPitchO"></output></label><label>Shape<input type="range" id="mx_grShape" min="0" max="100"><output id="mx_grShapeO"></output></label><label>Filter<input type="range" id="mx_grFilt" min="-50" max="50"><output id="mx_grFiltO"></output></label><label>Space<input type="range" id="mx_grSpace" min="0" max="100"><output id="mx_grSpaceO"></output></label><label>Level<input type="range" id="mx_grLvl" min="0" max="100"><output id="mx_grLvlO"></output></label></div></section>
 <section><div>Sidechain duck</div><div class="row"><button id="duckon">Duck: off</button><button id="duckl">Light</button><button id="duckh">Heavy</button></div><div style="font-size:13px;color:var(--dim)">Each kick (track 1 and the sub kick) pushes everything else down, then it swells back.</div></section>
-<section><div>Distortion and chorus</div><div class="knobs three"><label>Drive<input type="range" id="mx_drive" min="0" max="100"><output id="mx_driveO"></output></label><label>Chorus rate<input type="range" id="mx_crate" min="0" max="100"><output id="mx_crateO"></output></label><label>Chorus depth<input type="range" id="mx_cdepth" min="0" max="100"><output id="mx_cdepthO"></output></label></div></section>
+<section><div>Distortion</div><div class="knobs one"><label>Drive<input type="range" id="mx_drive" min="0" max="100"><output id="mx_driveO"></output></label></div></section>
 <div id="strips" class="view"></div>
 </div>
 <div class="view" id="song" hidden>
@@ -279,7 +280,7 @@ main.basic .adv{display:none!important}
 <section><div>Sound engine</div><div class="row"><button id="lite0">Full quality</button><button id="lite1">Light</button></div><div id="litemsg" style="font-size:13px;color:var(--dim);min-height:18px"></div></section>
 <section><div>Audio check</div><div class="row"><button id="achk">Check audio</button><button id="arestart">Restart audio</button></div></section>
 <section><div>Project backup (includes your samples)</div><div class="row"><button id="bsave" class="saver">Save backup</button><button id="bload">Restore backup</button></div><input type="file" id="bfile" accept=".json,application/json" hidden></section>
-<p id="appver" style="font-size:13px;color:var(--dim);margin:8px 0 0">Version 2026-12-23 · steady timing, Light engine</p>
+<p id="appver" style="font-size:13px;color:var(--dim);margin:8px 0 0">Version 2026-12-24 · Grains send</p>
 </div>
 <div id="kbbar" hidden>
 <div class="kw" id="kw_w" hidden><div class="row"><button id="kdn_w">−</button><span class="koct" id="koct_w"></span><button id="kup_w">+</button><button class="kbh">Hide keys</button></div><div class="kbd" id="kb_w"></div></div>
@@ -432,7 +433,14 @@ function hissDefault(){return {on:false,mute:false,vol:50,pitch:0,fine:0,lw:'sin
 S.hiss=hissDefault();
 // mixer channels: drum tracks 0-7, acid 8, poly 9
 const CH=[...Array(17).keys()];
-const mixDefault=()=>({master:100,drive:50,crate:40,cdepth:50,se:Array(17).fill(0),sx:Array(17).fill(0),sc:Array(17).fill(0),solo:Array(17).fill(false),
+const GRMODES=[['mosaic','Mosaic','Rhythmic pieces of the last few seconds, often an octave up or down, playing along on the beat.'],
+ ['haze','Haze','A thick, smeared cloud of short soft grains.'],
+ ['tunnel','Tunnel','Long overlapping grains from one spot: a drone built from what came in.'],
+ ['blocks','Blocks','Tempo-locked stutters: a 16th or 32nd repeated 2 to 8 times.'],
+ ['glide','Glide','Grains that slide up or down in pitch. Pitch sets how far.'],
+ ['reverse','Reverse','Long backwards grains.']];
+const grSecs=t=>{const x=.05*Math.pow(80,t/100);return x<1?Math.round(x*1000)+' ms':x.toFixed(1)+' s'};
+const mixDefault=()=>({master:100,drive:50,grMode:'mosaic',grAct:50,grTime:40,grPitch:30,grShape:40,grFilt:0,grSpace:30,grLvl:70,grHold:false,se:Array(17).fill(0),sx:Array(17).fill(0),sg:Array(17).fill(0),solo:Array(17).fill(false),
  seMode:9,seSync:true,seDiv:1,seRate:50,seInt:40,seEcho:70,seRev:40,seIn:50,seBass:0,seTreb:0,seWow:30,duck:false,duckHeavy:false});
 // Space echo modes, as on the RE-201: which of the three playback heads are on, and whether the spring reverb is
 const SEMODES=[[1],[2],[3],[2,3],[1],[2],[3],[1,2],[2,3],[1,3],[1,2,3],[]].map((h,i)=>({h,rev:i>=4}));
@@ -598,6 +606,98 @@ class WTOsc extends AudioWorkletProcessor{
  }
 }
 registerProcessor('wt-osc',WTOsc);`;
+// ---- Grains send: keeps the last 8 seconds it hears and plays small pieces of it back, Microcosm style
+const GR_SRC=`
+const WIN=new Float32Array(513);for(let i=0;i<=512;i++)WIN[i]=.5-.5*Math.cos(Math.PI*i/512);
+const MODES={mosaic:0,haze:1,tunnel:2,blocks:3,glide:4,reverse:5};
+class GrainFX extends AudioWorkletProcessor{
+ constructor(o){super();const sr=sampleRate;
+  this.N=1<<Math.ceil(Math.log2(sr*8));this.mask=this.N-1;this.buf=new Float32Array(this.N);this.w=0;
+  const G=32;this.G=G;this.gp=new Float64Array(G);this.gr=new Float32Array(G);this.gg=new Float32Array(G);this.gl=new Float32Array(G);this.ga=new Float32Array(G);this.gm=new Float32Array(G);this.gf=new Float32Array(G);this.on=new Uint8Array(G);this.live=0;
+  this.c={mode:'mosaic',act:.5,time:.4,pitch:.3,shape:.4,filt:0,space:.3,hold:false,bpm:120};
+  this.ticks=[];this.th=0;this.lastTick=-1e9;this.nextStep=0;this.spawnIn=0;this.half=-1;
+  this.blk=0;this.blkDel=0;this.blkLen=0;this.blkRate=1;this.blkHalf=false;
+  this.ic1=0;this.ic2=0;this.fa1=1;this.fa2=0;this.fa3=0;this.fk=1.25;this.fmode=0;
+  const L=[1427,1637,1871,2063].map(n=>Math.round(n*sr/44100));this.rl=L;this.rb=L.map(n=>new Float32Array(n));this.ri=[0,0,0,0];this.rd=[0,0,0,0];
+  this.quiet=0;this.idle=false;this.seed=12345;
+  if(o&&o.processorOptions&&o.processorOptions.cfg)this.cfg(o.processorOptions.cfg);
+  this.port.onmessage=e=>{const d=e.data;if(d.cfg)this.cfg(d.cfg);if(d.ticks)for(const t of d.ticks)this.ticks.push(Math.round(t*sampleRate));if(d.ping)this.port.postMessage({pong:d.ping})};
+ }
+ cfg(c){Object.assign(this.c,c);const sr=sampleRate,f=this.c.filt;
+  // filter: below 0 a low pass closing from 20 kHz to 200 Hz, above 0 a high pass opening from 20 Hz to 4 kHz
+  this.fmode=f<-1?1:f>1?2:0;const fc=f<0?20000*Math.pow(.01,-f/50):20*Math.pow(200,f/50),g=Math.tan(Math.PI*Math.min(fc,sr*.45)/sr),k=this.fk;
+  this.fa1=1/(1+g*(g+k));this.fa2=g*this.fa1;this.fa3=g*this.fa2;
+  if(c.hold===false||c.mode!==undefined)this.blk=0;
+ }
+ rnd(){this.seed=(this.seed*1664525+1013904223)>>>0;return this.seed/4294967296}
+ // octave jumps and a little detune, more of both with Pitch
+ prate(){const p=this.c.pitch,r=this.rnd();let k=1;if(r<p*.5)k=this.rnd()<.6?2:.5;if(p>.75&&this.rnd()<(p-.75))k*=this.rnd()<.5?2:.5;return k*Math.pow(2,(this.rnd()*2-1)*p*.12/12)}
+ fade(base){return Math.min(.5,Math.max(.01,base*(1-this.c.shape)+.01))}
+ spawn(delay,len,rate,glide,amp,fade){
+  len=Math.max(64,len|0);let i=0;while(i<this.G&&this.on[i])i++;if(i==this.G)return;
+  const span=Math.max(Math.abs(rate),Math.abs(rate+glide*len))*len,lo=this.c.hold?span+64:Math.max(64,(rate>1?(rate-1)*len:0)+64),hi=this.N-span-256;
+  delay=Math.min(Math.max(delay,rate<0?Math.max(lo,span+64):lo),hi);
+  this.gp[i]=this.w-delay;this.gr[i]=rate;this.gg[i]=glide;this.gl[i]=len;this.ga[i]=0;this.gm[i]=amp;this.gf[i]=fade;this.on[i]=1;this.live++;
+ }
+ step(){
+  const c=this.c,sr=sampleRate,s=sr*15/c.bpm,T=.05*Math.pow(80,c.time)*sr,a=c.act,m=MODES[c.mode]|0;
+  if(m==0){ // Mosaic: rhythmic pieces of the recent past, often an octave away
+   if(this.rnd()<.2+.8*a){const n=this.rnd()<(1-a)*.6?4:this.rnd()<.5?2:1,len=s*n,back=s*(1+Math.floor(this.rnd()*Math.max(1,T/s)));
+    let r=this.prate();if(this.rnd()<c.pitch*.15)r=-r;this.spawn(back+len,len,r,0,.7,this.fade(.35))}
+  }else if(m==3){ // Blocks: tempo-locked stutters and repeats
+   if(this.blk>0){this.blk--;this.spawn(this.blkDel,this.blkLen,this.blkRate,0,.85,this.fade(.12));if(this.blkHalf)this.half=this.blkLen}
+   else if(this.rnd()<a*.7){const sz=this.rnd()<.35+.3*a?.5:1;this.blkLen=s*sz;this.blkHalf=sz<1;this.blk=[2,3,4,8][Math.floor(this.rnd()*4)]-1;
+    this.blkDel=s*(1+Math.floor(this.rnd()*Math.max(1,Math.min(16,T/s))));this.blkRate=this.rnd()<c.pitch*.5?(this.rnd()<.5?2:.5):1;if(this.rnd()<c.pitch*.2)this.blkRate=-this.blkRate;
+    this.spawn(this.blkDel,this.blkLen,this.blkRate,0,.85,this.fade(.12));if(this.blkHalf)this.half=this.blkLen}
+  }
+ }
+ // modes that spray grains continuously
+ cont(){
+  const c=this.c,sr=sampleRate,T=.05*Math.pow(80,c.time)*sr,a=c.act,m=MODES[c.mode]|0;let len,next;
+  if(m==1){len=Math.min(.5*sr,.06*sr+T*.15);this.spawn(len+this.rnd()*T,len,this.prate(),0,.38,this.fade(.5));next=(.07-.062*a)*sr}
+  else if(m==2){len=(.6+this.rnd()*.6)*sr;const r=this.rnd()<.35+c.pitch*.5?.5:(c.pitch>.5&&this.rnd()<.25?2:1);this.spawn(T*(.9+this.rnd()*.2)+len,len,r,0,.3,this.fade(.5));next=(.14-.09*a)*sr}
+  else if(m==4){len=Math.min(.7*sr,.15*sr+T*.12);const to=Math.pow(2,(this.rnd()<.5?-1:1)*c.pitch*(.2+this.rnd()*.8)),r0=this.rnd()<c.pitch*.3?.5:1;this.spawn(len*2+this.rnd()*T,len,r0,(r0*to-r0)/len,.4,this.fade(.45));next=(.1-.075*a)*sr}
+  else if(m==5){len=Math.min(1.5*sr,.1*sr+T*.4);this.spawn(64+this.rnd()*T,len,-this.prate(),0,.5,this.fade(.4));next=len*(.6-.45*a)}
+  else next=sr*.05;
+  this.spawnIn=Math.max(32,next);
+ }
+ process(inputs,outputs){
+  const out=outputs[0][0],inp=inputs[0]&&inputs[0][0],n=out.length,c=this.c,sr=sampleRate,s=sr*15/c.bpm,m=MODES[c.mode]|0,cont=m==1||m==2||m==4||m==5;
+  // asleep while nothing comes in, nothing is held and every tail has died
+  let pk=0;if(inp)for(let i=0;i<n;i++){const v=inp[i]<0?-inp[i]:inp[i];if(v>pk)pk=v}
+  // input silent for the reach of Time plus 4 s of tail: nothing left to play
+  if(pk>1e-5||c.hold){this.quiet=0;this.idle=false}else if(!this.idle&&++this.quiet>sr*(4+.05*Math.pow(80,c.time))/128){this.idle=true;this.on.fill(0);this.live=0;this.blk=0;this.half=-1}
+  if(this.idle){out.fill(0);if(this.th>64){this.ticks.splice(0,this.th);this.th=0}while(this.th<this.ticks.length&&this.ticks[this.th]<currentFrame)this.th++;return true}
+  const B=this.buf,M=this.mask,rb=this.rb,rl=this.rl,ri=this.ri,rd=this.rd,sp=c.space,fb=.62+sp*.35,wet=sp*.32,dry=1-sp*.45;
+  for(let i=0;i<n;i++){
+   const f=currentFrame+i;
+   if(!c.hold){B[this.w&M]=inp?inp[i]:0;this.w++}
+   // steps: the transport's ticks when it runs, otherwise a free clock at the tempo
+   if(this.th<this.ticks.length&&this.ticks[this.th]<=f){while(this.th<this.ticks.length&&this.ticks[this.th]<=f)this.th++;this.lastTick=f;this.nextStep=f+s;if(!cont)this.step()}
+   else if(f-this.lastTick>s*2.5&&f>=this.nextStep){this.nextStep=f+s;if(!cont)this.step()}
+   if(this.half>0&&--this.half<=0){this.half=-1;this.spawn(this.blkDel,this.blkLen,this.blkRate,0,.85,this.fade(.12))}
+   if(cont&&--this.spawnIn<=0)this.cont();
+   let y=0;
+   if(this.live)for(let g=0;g<this.G;g++){if(!this.on[g])continue;
+    const L=this.gl[g],ph=this.ga[g]/L,fd=this.gf[g];
+    const env=ph<fd?WIN[(ph/fd*512)|0]:ph>1-fd?WIN[((1-ph)/fd*512)|0]:1;
+    const p=this.gp[g],pi=Math.floor(p),fr=p-pi,a0=B[pi&M];y+=(a0+(B[(pi+1)&M]-a0)*fr)*env*this.gm[g];
+    this.gp[g]=p+this.gr[g];this.gr[g]+=this.gg[g];if(++this.ga[g]>=L){this.on[g]=0;this.live--}}
+   // filter
+   if(this.fmode){const v3=y-this.ic2,v1=this.fa1*this.ic1+this.fa2*v3,v2=this.ic2+this.fa2*this.ic1+this.fa3*v3;this.ic1=2*v1-this.ic1;this.ic2=2*v2-this.ic2;y=this.fmode==1?v2:y-this.fk*v1-v2}
+   // space: four feedback delays mixed through a Hadamard matrix, damped
+   if(sp>.005){const a=rb[0][ri[0]],b=rb[1][ri[1]],cc=rb[2][ri[2]],d=rb[3][ri[3]],q=.5*fb;
+    rd[0]+=.45*((a+b+cc+d)*q-rd[0]);rd[1]+=.45*((a-b+cc-d)*q-rd[1]);rd[2]+=.45*((a+b-cc-d)*q-rd[2]);rd[3]+=.45*((a-b-cc+d)*q-rd[3]);
+    for(let k=0;k<4;k++){rb[k][ri[k]]=y*.35+rd[k];if(++ri[k]>=rl[k])ri[k]=0}
+    y=y*dry+(a+b+cc+d)*wet}
+   out[i]=y>1||y<-1?Math.tanh(y):y;
+  }
+  if(this.th>256){this.ticks.splice(0,this.th);this.th=0}
+  return true;
+ }
+}
+registerProcessor('grain-fx',GrainFX);`;
+
 function engine(AC){
 const rt=typeof OfflineAudioContext=='undefined'||!(AC instanceof OfflineAudioContext);
 // plug a voice into its bus while it sounds, and unplug it a moment after its tail has faded
@@ -959,11 +1059,12 @@ async function wtInit(){
  if(!wvs){
   try{
    if(!AC.audioWorklet)throw 0;
-   const url=URL.createObjectURL(new Blob([WT_SRC],{type:'text/javascript'}));
+   const url=URL.createObjectURL(new Blob([WT_SRC,GR_SRC],{type:'text/javascript'}));
    try{await AC.audioWorklet.addModule(url)}finally{URL.revokeObjectURL(url)}
    wmode='worklet';
   }catch{wmode='native'}
   wvs=Array.from({length:4},(_,n)=>buildW(n));
+  if(wmode=='worklet')try{grNode=new AudioWorkletNode(AC,'grain-fx',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],processorOptions:{cfg:grCfg()}});grIn.connect(grNode).connect(grRet);grKey='';mix()}catch{grNode=null}
  }
  await wtSend();
 }
@@ -1049,8 +1150,13 @@ let seOn=false,seOffT=0;
 const dbus=gn(1),dpre=g0(),dshp=AC.createWaveShaper(),dtone=AC.createBiquadFilter(),dret=gn(.18);
 dshp.curve=Float32Array.from({length:2048},(_,i)=>Math.tanh(3*(i/1023.5-1)));dshp.oversample='2x';dtone.frequency.value=5000;
 dbus.connect(dpre).connect(dshp).connect(dtone).connect(dret).connect(duckG);
-// chorus send: two short delays swept by slow oscillators at slightly different speeds
-const cbus=gn(1),cho=[[.012,1],[.019,1.31]].map(([base,mul])=>{const d=AC.createDelay(.1),o=AC.createOscillator(),amt=g0(),ret=gn(.6);d.delayTime.value=base;o.connect(amt).connect(d.delayTime);o.start();cbus.connect(d).connect(ret).connect(duckG);return {o,amt,mul}});
+// grains send: grIn collects the sends; the worklet node is made once the module loads (no AudioWorklet, no grains)
+const grIn=gn(1),grRet=g0();let grNode=null,grOn=false,grOffT=0,grKey='';
+const grCfg=()=>{const m=S.mix;return {mode:m.grMode,act:m.grAct/100,time:m.grTime/100,pitch:m.grPitch/100,shape:m.grShape/100,filt:m.grFilt,space:m.grSpace/100,hold:!!m.grHold,bpm:S.bpm}};
+// the transport's steps, so Mosaic and Blocks land on the grid
+function grainTicks(times){if(grNode&&grOn&&times.length)grNode.port.postMessage({ticks:times})}
+// resolves once the worklet has taken every message sent before it
+function grainSync(){return grNode?new Promise(r=>{const id=Math.random(),h=e=>{if(e.data.pong===id){grNode.port.removeEventListener('message',h);r()}};grNode.port.addEventListener('message',h);grNode.port.start();grNode.port.postMessage({ping:id});setTimeout(r,3000)}):Promise.resolve()}
 // ---- Tape hiss: its own channel. A loop of noise shaped like tape hiss (bright, with a soft resonant hump), so changing its playback pitch moves the hump.
 // Pitch, an LFO and a beat- or bar-triggered envelope bend the pitch; it plays only while the transport runs and goes through the kick duck like everything else
 const hissSrc=AC.createBufferSource(),hbus=g0(),hgate=AC.createGain(),hlfo=makeLfo(),hlfoAmt=g0(),henv=cs(),henvAmt=g0();
@@ -1070,7 +1176,7 @@ function hissEnv(when,step){
  const h=S.hiss;if(!h.on||!h.eamt)return;const n={beat:BEAT(),bar:BAR(),bar2:BAR()*2,bar4:BAR()*4}[h.etrig]||BAR();if(step%n)return;
  const o=henv.offset,a=secs(h.ea,2),dd=secs(h.ed,4);o.cancelScheduledValues(when);o.setTargetAtTime(1,when,a/3);o.setTargetAtTime(0,when+a,dd/3);
 }
-const sends=CH.map(i=>{const e=g0(),x=g0(),c=g0(),from=isDrum(i)?trk[trackOf(i)]:i==8?out:i==9?pbus:i==10?fbus:i==16?hbus:wbus;e.connect(seIn);x.connect(dbus);c.connect(cbus);return {e,x,c,from,on:{},t:{}}});
+const sends=CH.map(i=>{const e=g0(),x=g0(),g=g0(),from=isDrum(i)?trk[trackOf(i)]:i==8?out:i==9?pbus:i==10?fbus:i==16?hbus:wbus;e.connect(seIn);x.connect(dbus);g.connect(grIn);return {e,x,g,from,on:{},t:{}}});
 function mix(now){
  const m=S.mix,set=(p,v)=>{if(now)p.value=v;else if(chg(p,v))p.setTargetAtTime(v,AC.currentTime,.015)};
  trk.forEach((g,i)=>set(g.gain,audible(ch(i))?(S.tr[i].vol/100)**2:0));
@@ -1078,8 +1184,14 @@ function mix(now){
   if(amount>0){clearTimeout(x.t[k]);x.t[k]=0;if(!x.on[k]){x.from.connect(x[k]);x.on[k]=true}}
   else if(x.on[k]&&!x.t[k]){const off=()=>{x.t[k]=0;x.from.disconnect(x[k]);x.on[k]=false};if(now||!rt)off();else x.t[k]=setTimeout(off,200)}
  };
- sends.forEach((x,i)=>{for(const [k,arr] of [['e','se'],['x','sx'],['c','sc']]){plug(x,k,m[arr][i]);set(x[k].gain,(m[arr][i]/100)**2)}});
- set(dpre.gain,1+(m.drive/100)**2*30);cho.forEach(c=>{set(c.o.frequency,(.05+(m.crate/100)**2*5)*c.mul);set(c.amt.gain,m.cdepth/100*.006)});
+ sends.forEach((x,i)=>{for(const [k,arr] of [['e','se'],['x','sx'],['g','sg']]){plug(x,k,m[arr][i]);set(x[k].gain,(m[arr][i]/100)**2)}});
+ set(dpre.gain,1+(m.drive/100)**2*30);
+ // Grains: settings go to the worklet when they change; it runs while a channel sends or Hold is on, plus 12 s for the tail
+ if(grNode){const c=grCfg(),k=JSON.stringify(c);if(k!==grKey){grKey=k;grNode.port.postMessage({cfg:c})}}
+ set(grRet.gain,(m.grLvl/100)**2*1.4);
+ {const any=m.grHold||m.sg.some((x,i)=>x>0&&audible(i));
+  if(any){clearTimeout(grOffT);grOffT=0;if(!grOn){grRet.connect(duckG);grOn=true}}
+  else if(grOn&&!grOffT){const off=()=>{grOffT=0;grRet.disconnect();grOn=false};if(now||!rt)off();else grOffT=setTimeout(off,12000)}}
  set(vol.gain,(m.master/100)**2);hissTone(now);
  if(!m.duck&&duckG.gain.value<.999&&!now)duckReset();
  // Space echo
@@ -1110,9 +1222,9 @@ const tone=memo(tone0,()=>sigOf(S.acid));
 const polyTone=memo(polyTone0,()=>sigOf(S.poly));
 const fmTone=memo(fmTone0,()=>sigOf(S.fm));
 const wtTone=memo(wtTone0,()=>sigOf(S.wt)+'v'+wt.ver+(wvs?1:0)+wmode);
-return {hissTone,scope,hissRun,duckReset,fvs,both,keyDown,release,live,hit,tone,note,hush,voice,chord,hushPoly,polyTone,play,mix,fmVoice,fmTone,hushFM,wvoice,wtTone,hushWT,wtInit,wtSend,wtMode:()=>wmode};
+return {hissTone,scope,hissRun,duckReset,fvs,both,keyDown,release,live,hit,tone,note,hush,voice,chord,hushPoly,polyTone,play,mix,fmVoice,fmTone,hushFM,wvoice,wtTone,hushWT,wtInit,wtSend,wtMode:()=>wmode,grainTicks,grainSync,grainOk:()=>!!grNode};
 }
-const {hissTone,scope,hissRun,duckReset,fvs,both,keyDown,release,live,hit,tone,note,hush,voice,chord,hushPoly,polyTone,play,mix,fmVoice,fmTone,hushFM,wvoice,wtTone,hushWT,wtInit,wtSend,wtMode}=engine(AC);
+const {hissTone,scope,hissRun,duckReset,fvs,both,keyDown,release,live,hit,tone,note,hush,voice,chord,hushPoly,polyTone,play,mix,fmVoice,fmTone,hushFM,wvoice,wtTone,hushWT,wtInit,wtSend,wtMode,grainTicks,grainSync,grainOk}=engine(AC);
 let timer=null,next=0,step=0,queue=[],shown=-1;
 let grid=null,rec=false,clickOn=false,arpTimer=null;const held={p:[],f:[],w:[]};
 let si=0,secStart=0,secBase=0,lastPat=-1,at=null;
@@ -1155,7 +1267,7 @@ function tick(){
    pos=step-secStart;pp=S.song[si].p;bar=Math.floor(pos/BAR());
   }
   const sp=S.songMode?secBase+pos:-1;
-  if(!late)play(pp,pos,when,d,step);
+  if(!late){play(pp,pos,when,d,step);grainTicks([when])}
   if(rec||Object.keys(S.mot[pp]).length||(S.songMode&&Object.keys(S.smot).length)){const id=setTimeout(()=>{motionTimers.delete(id);if(timer)motionStep(pp,pos,sp)},Math.max(0,(when-AC.currentTime)*1000));motionTimers.add(id)}
   grid={t:next,pos,pp,d,sp};if(clickOn&&!late&&step%BEAT()==0)clickAt(next,step%BAR()==0);
   if(!document.hidden)queue.push({step:pos,when,pp,si,bar});next+=d;step++;
@@ -1285,6 +1397,9 @@ const LFOUI=[['poly','','','p_'],['poly','2','','p_'],['fm','','f','f_'],['fm','
 for(const [part,k,pre] of LFOUI){$(pre+'lsy'+k).onclick=()=>{S[part]['lsy'+k]=!S[part]['lsy'+k];render()};$(pre+'lrt'+k).onclick=()=>{S[part]['lrt'+k]=!S[part]['lrt'+k];render()}}
 // Space echo controls on the Mix tab
 SEMODES.forEach((m,i)=>$('semode').add(new Option(seText(m,i),i+1)));
+GRMODES.forEach(([k,n])=>$('grmode').add(new Option(n,k)));
+$('grmode').onchange=e=>{S.mix.grMode=e.target.value;render()};
+$('grhold').onclick=()=>{S.mix.grHold=!S.mix.grHold;render()};
 for(const [v,t] of DDIVS)$('sediv').add(new Option(t,String(v)));
 $('semode').onchange=e=>{S.mix.seMode=+e.target.value;render()};
 $('sediv').onchange=e=>{S.mix.seDiv=+e.target.value;render()};
@@ -1625,7 +1740,7 @@ $('solooff').onclick=()=>{const old=[...S.mix.solo];S.mix.solo.fill(false);rende
 for(const i of [...CH.filter(isDrum),8,9,10,15,16]){
  const r=document.createElement('div');r.className='strip';r.dataset.ch=i;
  const knob=(k,n)=>`<label>${n}<input type="range" id="mx_${k}${i}" min="0" max="100"><output id="mx_${k}${i}O"></output></label>`;
- r.innerHTML=`<div class="who"><button class="sfold" aria-expanded="true" aria-label="Fold channel"><span></span><i aria-hidden="true">\u25be</i></button><div class="row"><button id="mm${i}">M</button><button id="mso${i}">S</button></div></div><div class="knobs">${knob('l','Level')}${knob('e','SE')}${knob('x','Dist')}${knob('c','Chorus')}</div>`;
+ r.innerHTML=`<div class="who"><button class="sfold" aria-expanded="true" aria-label="Fold channel"><span></span><i aria-hidden="true">\u25be</i></button><div class="row"><button id="mm${i}">M</button><button id="mso${i}">S</button></div></div><div class="knobs">${knob('l','Level')}${knob('e','SE')}${knob('x','Dist')}${knob('g','Grains')}</div>`;
  $('strips').append(r);
  $('mm'+i).setAttribute('aria-label','Mute channel '+(i+1));$('mso'+i).setAttribute('aria-label','Solo channel '+(i+1));
  $('mm'+i).onclick=()=>{setMute(i,!isMuted(i));render()};
@@ -1633,17 +1748,19 @@ for(const i of [...CH.filter(isDrum),8,9,10,15,16]){
  $('mx_l'+i).oninput=e=>{setLevel(i,+e.target.value);render()};
  $('mx_e'+i).oninput=e=>{S.mix.se[i]=+e.target.value;render()};
  $('mx_x'+i).oninput=e=>{S.mix.sx[i]=+e.target.value;render()};
- $('mx_c'+i).oninput=e=>{S.mix.sc[i]=+e.target.value;render()};
+ $('mx_g'+i).oninput=e=>{S.mix.sg[i]=+e.target.value;render()};
 }
-const MX=['master','drive','crate','cdepth','seRate','seInt','seEcho','seRev','seIn','seBass','seTreb','seWow'];
+const MX=['master','drive','grAct','grTime','grPitch','grShape','grFilt','grSpace','grLvl','seRate','seInt','seEcho','seRev','seIn','seBass','seTreb','seWow'];
 for(const k of MX)$('mx_'+k).oninput=e=>{S.mix[k]=+e.target.value;render()};
 function renderMix(){
  const press=(id,v)=>$(id).setAttribute('aria-pressed',!!v),show=(id,v)=>{$(id).value=v;$(id+'O').textContent=v};
  $('mixer').hidden=S.view!='m';press('tabM',S.view=='m');
  if(S.view!='m'){mix();return}
  {const all=CH.every(isMuted);$('muteall').textContent=all?'Unmute all':'Mute all';press('muteall',all);$('solooff').disabled=!S.mix.solo.some(x=>x)}
- [...$('strips').children].forEach(r=>{const i=+r.dataset.ch;r.querySelector('span').textContent=chName(i);press('mm'+i,isMuted(i));press('mso'+i,S.mix.solo[i]);show('mx_l'+i,getLevel(i));show('mx_e'+i,S.mix.se[i]);show('mx_x'+i,S.mix.sx[i]);show('mx_c'+i,S.mix.sc[i])});
+ [...$('strips').children].forEach(r=>{const i=+r.dataset.ch;r.querySelector('span').textContent=chName(i);press('mm'+i,isMuted(i));press('mso'+i,S.mix.solo[i]);show('mx_l'+i,getLevel(i));show('mx_e'+i,S.mix.se[i]);show('mx_x'+i,S.mix.sx[i]);show('mx_g'+i,S.mix.sg[i])});
  for(const k of MX)show('mx_'+k,S.mix[k]);
+ {const m=S.mix;$('grmode').value=m.grMode;press('grhold',m.grHold);$('mx_grTimeO').textContent=grSecs(m.grTime);$('mx_grFiltO').textContent=m.grFilt<0?'LP '+(-m.grFilt):m.grFilt>0?'HP '+m.grFilt:'Off';
+  $('grinfo').textContent=grainOk()?GRMODES.find(([k])=>k==m.grMode)[2]+(m.sg.some(x=>x>0)||m.grHold?'':' Turn up Grains on a channel below to send it here.'):'Grains needs AudioWorklet, which this browser has blocked.'}
  {const m=S.mix,sync=m.seSync!==false,M=SEMODES[m.seMode-1]||SEMODES[8],h1=seHead1(m);
   $('semode').value=m.seMode;press('sesync',sync);$('sediv').value=String(DDIVS.find(([v])=>Math.abs(v-m.seDiv)<1e-6)?.[0]??1);$('sediv').disabled=!sync;$('seratebox').hidden=sync;
   $('mx_seRateO').textContent=Math.round(h1*1000)+' ms';for(const k of ['seBass','seTreb'])$('mx_'+k+'O').textContent=(m[k]>0?'+':'')+m[k];
@@ -1768,7 +1885,9 @@ async function bounce(sections){
  const off=new OfflineAudioContext(2,Math.ceil((lead+steps*d+4)*sr),sr),E=engine(off);
  await E.wtInit();E.tone();E.polyTone(true);E.fmTone(true);E.wtTone(true);E.mix(true);
  let step=0;
- for(const x of sections)for(let pos=0;pos<x.bars*BAR();pos++,step++)E.play(x.p,pos,lead+step*d+(step%2?d*S.swing/100:0),d,step);
+ const gt=[];
+ for(const x of sections)for(let pos=0;pos<x.bars*BAR();pos++,step++){const w=lead+step*d+(step%2?d*S.swing/100:0);E.play(x.p,pos,w,d,step);gt.push(w)}
+ E.grainTicks(gt);await E.grainSync();
  E.note({on:0},lead+steps*d,d,0);
  const out=await off.startRendering();
  return wav(out,Math.floor(lead*sr));
@@ -1833,7 +1952,7 @@ function upgrade(v){
  if(v.mix)for(const k of ['sd','sr','fb','dv','dsy','dms'])delete v.mix[k];
  if(v.acid)for(const k of ['dv','dsy','dms','fb','dmix'])delete v.acid[k];
  if(v.poly)for(const k of ['div','fb','dmix','size','rmix','dsy','dms'])delete v.poly[k];
- if(v.mix){delete v.mix.hs;v.mix={...mixDefault(),...v.mix};for(const k of ['se','sx','sc'])v.mix[k]=pad(v.mix[k],17,0);v.mix.solo=pad(v.mix.solo,17,false)}
+ if(v.mix){delete v.mix.hs;delete v.mix.sc;delete v.mix.crate;delete v.mix.cdepth;v.mix={...mixDefault(),...v.mix};for(const k of ['se','sx','sg'])v.mix[k]=pad(v.mix[k],17,0);v.mix.solo=pad(v.mix.solo,17,false)}
  v.hiss={...hissDefault(),...(v.hiss&&typeof v.hiss=='object'?v.hiss:{})};
  // saves from the old FM synth keep their notes, mute and arp, and start on the default mono sound
  // saves from the earlier FM and Mono synths keep their notes, mute and arp, and start on the default FM sound
@@ -1856,8 +1975,8 @@ function clean(v){
  {const m=v.midi||{},cc={};if(m.cc&&typeof m.cc=='object')for(const k in m.cc)if(/^\d{1,3}$/.test(k)&&+k<128&&typeof m.cc[k]=='string'&&/^[a-z]{1,4}_[A-Za-z0-9_]{1,24}$/.test(m.cc[k]))cc[k]=m.cc[k];o.midi={cc,map:m.map==1?1:0,inp:typeof m.inp=='string'?m.inp.slice(0,200):'',chan:int(+m.chan||0,0,16)}}
  o.mot=[0,1,2,3].map(p=>{const m=v.mot?.[p],r={};if(m&&typeof m=='object')for(const id in m){const el=$(id);if(!motionOk(id)||!el||el.type!='range'||!m[id]||typeof m[id]!='object')continue;const lane={};for(const k in m[id]){const i=+k,x=+m[id][k];if(Number.isInteger(i)&&i>=0&&i<STEPS&&Number.isFinite(x))lane[i]=int(x,+el.min,+el.max)}if(Object.keys(lane).length)r[id]=lane}return r});
  for(const [part,pre] of [['acid','k_'],['poly','p_'],['fm','f_'],['wt','w_']])for(const k in o[part])if(k!='pats'&&$(pre+k)&&k!='len')range(o[part],k,pre+k);
- for(const k of ['master','drive','crate','cdepth','seRate','seInt','seEcho','seRev','seIn','seWow'])o.mix[k]=int(o.mix[k],0,100);for(const k of ['seBass','seTreb'])o.mix[k]=int(o.mix[k],-10,10);o.mix.seMode=int(o.mix.seMode,1,12);if(!ddivOk(o.mix.seDiv))o.mix.seDiv=1;
- for(const k of ['se','sx','sc'])o.mix[k]=o.mix[k].map(n=>int(n,0,100));
+ for(const k of ['master','drive','grAct','grTime','grPitch','grShape','grSpace','grLvl','seRate','seInt','seEcho','seRev','seIn','seWow'])o.mix[k]=int(o.mix[k],0,100);for(const k of ['seBass','seTreb'])o.mix[k]=int(o.mix[k],-10,10);o.mix.seMode=int(o.mix.seMode,1,12);if(!ddivOk(o.mix.seDiv))o.mix.seDiv=1;
+ for(const k of ['se','sx','sg'])o.mix[k]=o.mix[k].map(n=>int(n,0,100));o.mix.grFilt=int(o.mix.grFilt,-50,50);o.mix.grHold=o.mix.grHold===true;if(!GRMODES.some(([k])=>k==o.mix.grMode))o.mix.grMode='mosaic';
  for(const k of ['vol','lr','ldep','ea','ed'])o.hiss[k]=int(o.hiss[k],0,100);o.hiss.pitch=int(o.hiss.pitch,-24,24);o.hiss.fine=int(o.hiss.fine,-100,100);o.hiss.eamt=int(o.hiss.eamt,-100,100);if(!LW.includes(o.hiss.lw))o.hiss.lw='sine';if(!['beat','bar','bar2','bar4'].includes(o.hiss.etrig))o.hiss.etrig='bar';
  synthDrums().forEach((d,i)=>{const t=o.tr[8+i];t.kind=d.kind;for(const k of ['dec','tone','snap'])t[k]=int(t[k],0,100)});
  o.fm.algo=int(o.fm.algo,1,FALG.length);for(const k of ['lw','lw2'])if(!LW.includes(o.fm[k]))o.fm[k]='sine';
@@ -2276,7 +2395,7 @@ function fallback(id){
  if(id=='a_len')return 1;
  if(id=='mx_master')return 100;
  if(id.startsWith('mx_se'))return mixDefault()[id.slice(3)];
- if(['mx_drive','mx_crate','mx_cdepth'].includes(id))return mixDefault()[id.slice(3)];
+ if(['mx_drive','mx_grAct','mx_grTime','mx_grPitch','mx_grShape','mx_grFilt','mx_grSpace','mx_grLvl'].includes(id))return mixDefault()[id.slice(3)];
  if(id.startsWith('mx_l')){const i=+id.slice(4);return isDrum(i)?80:({8:AD,9:PD,10:FD,15:WD})[i].vol}
  if(id.startsWith('syn_'))return synthDrums()[Math.max(0,S.sel-8)][id.slice(4)];
  if(id.startsWith('mx_'))return 0;
